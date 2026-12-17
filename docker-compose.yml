@@ -1,0 +1,22 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: bug-eraser-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-bug_eraser}
+      MYSQL_USER: ${MYSQL_USER:-bug_eraser}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-bug_eraser}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - bug-eraser-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bug-eraser-data:
