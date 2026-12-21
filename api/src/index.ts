@@ -4,8 +4,6 @@ import { MemoryStore } from "./store/memory";
 import { MysqlStore } from "./store/mysql";
 
 async function main(): Promise<void> {
-  // No DB_HOST (local run / tests) -> in-memory store with the same seed.
-  // DB_HOST=db in Docker -> real MySQL, tables created automatically.
   const store: Store = shouldUseMemory()
     ? new MemoryStore()
     : new MysqlStore();

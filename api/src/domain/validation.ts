@@ -224,7 +224,6 @@ export function parseTaskPatch(value: unknown): TaskPatch {
   const patch: Record<string, unknown> = {};
   if (body.title !== undefined) patch.title = requiredString(body, "title");
   parseTaskFields(body, patch);
-  // Checklist changes go through /tasks/:id/checklist endpoints.
   return patch as TaskPatch;
 }
 

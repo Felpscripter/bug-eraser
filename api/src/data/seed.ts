@@ -25,11 +25,6 @@ function item(
   return { id, text, done, origin, position };
 }
 
-/**
- * Fictional, realistic demo data. Dates are computed relative to the moment
- * the seed runs so the board never looks stale. All names and URLs are made
- * up (example.com) — nothing here points at a real system.
- */
 export function buildSeed(now: Date = new Date()): SeedData {
   const created = (daysAgo: number) => isoDaysFrom(now, -daysAgo);
 

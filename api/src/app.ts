@@ -34,7 +34,6 @@ export function createApp(store: Store): express.Express {
         });
         return;
       }
-      // Malformed JSON body from express.json().
       if (
         error instanceof SyntaxError &&
         (error as { status?: number }).status === 400

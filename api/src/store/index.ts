@@ -10,13 +10,6 @@ import type {
   TaskPatch,
 } from "../domain/types";
 
-/**
- * One store interface, two implementations:
- * - MemoryStore (store/memory.ts): used when DB_HOST is not set or
- *   NODE_ENV=test, so tests and local checks run without Docker.
- * - MysqlStore (store/mysql.ts): used in Docker, where DB_HOST=db points
- *   at the MySQL service. That is the real, persistent store.
- */
 export interface Store {
   readonly kind: "memory" | "mysql";
   init(): Promise<void>;
@@ -46,7 +39,6 @@ export interface Store {
   deleteChecklistItem(taskId: number, itemId: number): Promise<boolean>;
 }
 
-/** Memory store unless a real database host is configured outside tests. */
 export function shouldUseMemory(env: NodeJS.ProcessEnv = process.env): boolean {
   return !env.DB_HOST || env.NODE_ENV === "test";
 }

@@ -108,7 +108,6 @@ type ChecklistRow = RowDataPacket & {
   position: number;
 };
 
-/** "2026-12-21 12:00:00" (UTC, see pool timezone) -> ISO string. */
 function toIso(value: string): string {
   return value.includes("T") ? value : `${value.replace(" ", "T")}Z`;
 }
@@ -181,11 +180,6 @@ const TASK_COLUMNS: Record<keyof TaskPatch, string> = {
   assigneeDev: "assignee_dev",
 };
 
-/**
- * Real persistent store, selected when DB_HOST is set (in Docker Compose
- * that is DB_HOST=db). Tables are created automatically and the fictional
- * seed is inserted only when the database is still empty.
- */
 export class MysqlStore implements Store {
   readonly kind = "mysql" as const;
   private pool: Pool;
@@ -205,7 +199,6 @@ export class MysqlStore implements Store {
   }
 
   async init(): Promise<void> {
-    // In Docker the API may start before MySQL accepts connections.
     const attempts = 15;
     for (let attempt = 1; ; attempt++) {
       try {

@@ -61,7 +61,6 @@ export function createTasksRouter(store: Store): Router {
     }),
   );
 
-  // --- Checklist ---------------------------------------------------------
   router.post(
     "/:id/checklist",
     asyncHandler(async (req, res) => {

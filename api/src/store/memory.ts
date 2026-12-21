@@ -16,11 +16,6 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }
 
-/**
- * In-memory store with the same seed as MySQL. Used for tests and for
- * running the API locally without Docker (DB_HOST unset). Data is lost
- * when the process stops — in Docker, DB_HOST=db selects MySQL instead.
- */
 export class MemoryStore implements Store {
   readonly kind = "memory" as const;
 
@@ -86,7 +81,6 @@ export class MemoryStore implements Store {
 
   async deleteSystem(id: number): Promise<boolean> {
     if (!this.systems.delete(id)) return false;
-    // Mirror the MySQL ON DELETE SET NULL foreign key.
     for (const task of this.tasks.values()) {
       if (task.systemId === id) task.systemId = null;
     }

@@ -5,7 +5,6 @@ import { createApp } from "../src/app";
 import { shouldUseMemory } from "../src/store";
 import { MemoryStore } from "../src/store/memory";
 
-// Tests always run against the in-memory store: no MySQL or Docker needed.
 let baseUrl: string;
 let server: ReturnType<ReturnType<typeof createApp>["listen"]>;
 
