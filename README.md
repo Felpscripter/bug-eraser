@@ -93,6 +93,11 @@ fit together and where to change what.
 - Comments and status history on cards.
 - Templates, snippets and a small metrics view.
 
+## License
+
+This project is licensed under the MIT License — see the
+[LICENSE](LICENSE) file for details.
+
 ---
 
 Built by Luiz Felipe Ribeiro ([@Felpscripter](https://github.com/Felpscripter)).

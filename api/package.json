@@ -2,6 +2,7 @@
   "name": "bug-eraser-api",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Bug Eraser API \u2014 a QA-focused bug and test task manager (Node + TypeScript + MySQL).",
   "engines": {
     "node": ">=20"
