@@ -1,36 +1,32 @@
-import type { DragEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { TaskCard } from './TaskCard';
-import type { Task, TaskStatus } from '../lib/types';
+import type { Id, Task, TaskStatus } from '../lib/types';
 
 export function BoardColumn({
   column,
   tasks,
   hasFilters,
   isDragOver,
+  draggingTaskId,
   onOpenTask,
   onMoveTask,
   onAddTask,
-  onDragOver,
-  onDragLeave,
-  onDrop,
+  onCardPointerDown,
 }: {
   column: { value: TaskStatus; label: string };
   tasks: Task[];
   hasFilters: boolean;
   isDragOver: boolean;
+  draggingTaskId: Id | null;
   onOpenTask: (task: Task) => void;
   onMoveTask: (task: Task, direction: -1 | 1) => void;
   onAddTask: (status: TaskStatus) => void;
-  onDragOver: (e: DragEvent) => void;
-  onDragLeave: () => void;
-  onDrop: (e: DragEvent) => void;
+  onCardPointerDown: (task: Task, e: ReactPointerEvent<HTMLElement>) => void;
 }) {
   return (
     <section
       className={`column column-${column.value}${isDragOver ? ' column-dragover' : ''}`}
-      onDragOver={onDragOver}
-      onDragLeave={onDragLeave}
-      onDrop={onDrop}
+      data-status={column.value}
       aria-label={`${column.label} column`}
     >
       <div className="column-header">
@@ -52,8 +48,10 @@ export function BoardColumn({
           <TaskCard
             key={task.id}
             task={task}
+            isDragSource={draggingTaskId === task.id}
             onOpen={() => onOpenTask(task)}
             onMove={(direction) => onMoveTask(task, direction)}
+            onPointerDown={(e) => onCardPointerDown(task, e)}
           />
         ))}
         {tasks.length === 0 && (

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { DragEvent } from 'react';
 import { Board } from './components/Board';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Header } from './components/Header';
@@ -31,7 +30,6 @@ export default function App() {
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [dragOverStatus, setDragOverStatus] = useState<TaskStatus | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const notify = (message: string) => {
@@ -274,12 +272,8 @@ export default function App() {
     });
   };
 
-  const onDrop = (e: DragEvent, status: TaskStatus) => {
-    e.preventDefault();
-    setDragOverStatus(null);
-    const taskId = e.dataTransfer.getData('text/plain');
-    const task = tasks.find((t) => t.id === taskId);
-    if (task) void moveTask(task, status);
+  const onDropTask = (task: Task, status: TaskStatus) => {
+    void moveTask(task, status);
   };
 
   return (
@@ -331,12 +325,10 @@ export default function App() {
               <Board
                 tasks={filteredTasks}
                 hasFilters={hasFilters}
-                dragOverStatus={dragOverStatus}
-                onDragOverStatusChange={setDragOverStatus}
                 onOpenTask={(task) => setSelectedTaskId(task.id)}
                 onMoveTask={moveTaskBy}
                 onAddTask={(status) => setTaskEditor({ mode: 'new', status })}
-                onDrop={onDrop}
+                onDropTask={onDropTask}
               />
             )}
           </>

@@ -1,4 +1,4 @@
-import type { DragEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import { checklistProgress } from '../lib/taskUtils';
 import { PRIORITIES, STATUSES, labelOf } from '../lib/types';
 import type { Task } from '../lib/types';
@@ -7,25 +7,23 @@ export function TaskCard({
   task,
   onOpen,
   onMove,
+  isDragSource = false,
+  onPointerDown,
 }: {
   task: Task;
   onOpen: () => void;
   onMove: (direction: -1 | 1) => void;
+  isDragSource?: boolean;
+  onPointerDown?: (e: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const progress = checklistProgress(task);
   const statusIndex = STATUSES.findIndex((s) => s.value === task.status);
   const priorityLabel = labelOf(PRIORITIES, task.priority);
 
-  const onDragStart = (e: DragEvent) => {
-    e.dataTransfer.setData('text/plain', task.id);
-    e.dataTransfer.effectAllowed = 'move';
-  };
-
   return (
     <article
-      className="card"
-      draggable
-      onDragStart={onDragStart}
+      className={`card${isDragSource ? ' card-drag-source' : ''}`}
+      onPointerDown={onPointerDown}
       onClick={onOpen}
       tabIndex={0}
       role="button"

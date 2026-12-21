@@ -174,3 +174,42 @@
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
+
+.card {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.card-drag-source {
+  opacity: 0;
+}
+
+.card-drag-overlay {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.card-drag-overlay .card {
+  background: #232326;
+  border-color: var(--border-strong);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  transform: rotate(1.5deg);
+}
+
+body.is-dragging-card {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (pointer: fine) {
+  .card {
+    touch-action: none;
+  }
+}
