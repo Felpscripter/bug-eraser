@@ -69,10 +69,21 @@ cd api && npm test
 ## Project layout
 
 ```text
-api/    Node + TypeScript API (tasks, checklists, systems)
-web/    React + TypeScript interface (kanban board)
-docs/   Project plan and design decisions
+api/            Node + TypeScript API
+  src/routes/     One router per resource (health, systems, tasks)
+  src/domain/     Types and payload validation
+  src/store/      Store interface, in-memory and MySQL stores
+  src/data/       Demo seed
+  tests/          API tests (in-memory store)
+web/            React + TypeScript interface
+  src/components/ Board, task card/detail/forms, systems view
+  src/lib/        API client, demo data, types and helpers
+  src/styles/     CSS split by area, one entry point
+docs/           Project plan and architecture
 ```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces
+fit together and where to change what.
 
 ## Roadmap
 
