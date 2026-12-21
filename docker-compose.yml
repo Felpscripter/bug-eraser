@@ -39,7 +39,7 @@ services:
     build:
       context: ./web
       args:
-        VITE_API_URL: http://localhost:${API_PORT:-3333}
+        VITE_API_URL: /api
     container_name: bug-eraser-web
     restart: unless-stopped
     ports:

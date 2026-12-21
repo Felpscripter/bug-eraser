@@ -47,7 +47,7 @@ export function Header({
       <div className="sidebar-spacer" />
       {demoMode && !loading && (
         <p className="demo-note" role="status">
-          Demo mode — sample data, changes stay in this tab.
+          Demo mode — sample data saved in this browser.
         </p>
       )}
     </header>

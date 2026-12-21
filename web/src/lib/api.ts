@@ -1,6 +1,6 @@
 import type { ChecklistItem, Id, SystemInput, SystemItem, Task, TaskInput } from './types';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || 'http://localhost:3333';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
 
 type Raw = Record<string, unknown>;
 

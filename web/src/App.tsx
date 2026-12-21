@@ -49,8 +49,15 @@ export default function App() {
         setDemoMode(false);
       } catch {
         if (cancelled) return;
-        setSystems(demoSystems());
-        setTasks(demoTasks());
+        try {
+          const saved = window.localStorage.getItem('bug-eraser-demo');
+          const parsed = saved ? (JSON.parse(saved) as { systems?: SystemItem[]; tasks?: Task[] }) : null;
+          setSystems(Array.isArray(parsed?.systems) ? parsed.systems : demoSystems());
+          setTasks(Array.isArray(parsed?.tasks) ? parsed.tasks : demoTasks());
+        } catch {
+          setSystems(demoSystems());
+          setTasks(demoTasks());
+        }
         setDemoMode(true);
       } finally {
         if (!cancelled) setLoading(false);
@@ -60,6 +67,15 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!demoMode || loading) return;
+    try {
+      window.localStorage.setItem('bug-eraser-demo', JSON.stringify({ systems, tasks }));
+    } catch {
+      return;
+    }
+  }, [demoMode, loading, systems, tasks]);
 
   const systemName = (systemId: Id | null): string | null =>
     systemId ? (systems.find((s) => s.id === systemId)?.name ?? null) : null;
