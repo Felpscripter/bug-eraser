@@ -299,8 +299,6 @@ export default function App() {
         onViewChange={setView}
         demoMode={demoMode}
         loading={loading}
-        onNewTask={() => setTaskEditor({ mode: 'new', status: 'todo' })}
-        onNewSystem={() => setSystemEditor({ mode: 'new' })}
       />
 
       <main className="main">
@@ -327,15 +325,13 @@ export default function App() {
               }}
               filteredCount={filteredTasks.length}
               totalCount={tasks.length}
+              onNewTask={() => setTaskEditor({ mode: 'new', status: 'todo' })}
             />
 
             {tasks.length === 0 ? (
               <div className="empty-state">
                 <h2>No tasks yet</h2>
                 <p>Create your first test task.</p>
-                <button type="button" className="btn btn-primary" onClick={() => setTaskEditor({ mode: 'new', status: 'todo' })}>
-                  New task
-                </button>
               </div>
             ) : (
               <Board

@@ -1,3 +1,4 @@
+import { CreateButton } from './CreateButton';
 import type { SystemItem, Task } from '../lib/types';
 
 export function SystemsView({
@@ -19,13 +20,13 @@ export function SystemsView({
         <h2 className="page-title">Systems</h2>
         <span className="toolbar-count">{systems.length}</span>
       </div>
+      <div className="toolbar-filters systems-toolbar">
+        <CreateButton label="New system" onClick={onNewSystem} />
+      </div>
       {systems.length === 0 ? (
         <div className="empty-state">
           <h2>No systems yet</h2>
           <p>Add the first system you test.</p>
-          <button type="button" className="btn btn-primary" onClick={onNewSystem}>
-            New system
-          </button>
         </div>
       ) : (
         <div className="systems-list">

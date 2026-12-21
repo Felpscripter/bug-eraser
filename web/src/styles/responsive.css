@@ -21,11 +21,6 @@
     border-bottom: 1px solid var(--border);
   }
 
-  .btn-new {
-    width: auto;
-    margin-left: auto;
-  }
-
   .nav {
     flex-direction: row;
     order: 3;

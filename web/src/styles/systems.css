@@ -2,6 +2,9 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
+}
+
+.systems-toolbar {
   margin-bottom: 26px;
 }
 

@@ -7,15 +7,11 @@ export function Header({
   onViewChange,
   demoMode,
   loading,
-  onNewTask,
-  onNewSystem,
 }: {
   view: View;
   onViewChange: (view: View) => void;
   demoMode: boolean;
   loading: boolean;
-  onNewTask: () => void;
-  onNewSystem: () => void;
 }) {
   return (
     <header className="sidebar">
@@ -23,17 +19,6 @@ export function Header({
         <Logo />
         <h1>Bug Eraser</h1>
       </div>
-      {view === 'board' ? (
-        <button type="button" className="btn btn-primary btn-new" onClick={onNewTask}>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-          New task
-        </button>
-      ) : (
-        <button type="button" className="btn btn-primary btn-new" onClick={onNewSystem}>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
-          New system
-        </button>
-      )}
       <nav className="nav" aria-label="Main">
         <button type="button" className={`nav-btn${view === 'board' ? ' nav-btn-active' : ''}`} onClick={() => onViewChange('board')}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5v9M8 3.5v6M13.5 3.5v8" /></svg>

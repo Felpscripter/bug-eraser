@@ -1,3 +1,4 @@
+import { CreateButton } from './CreateButton';
 import { PRIORITIES } from '../lib/types';
 import type { SystemItem } from '../lib/types';
 
@@ -13,6 +14,7 @@ export function Toolbar({
   onClearFilters,
   filteredCount,
   totalCount,
+  onNewTask,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
@@ -25,6 +27,7 @@ export function Toolbar({
   onClearFilters: () => void;
   filteredCount: number;
   totalCount: number;
+  onNewTask: () => void;
 }) {
   return (
     <div className="toolbar">
@@ -62,6 +65,7 @@ export function Toolbar({
             Clear
           </button>
         )}
+        <CreateButton label="New task" onClick={onNewTask} />
       </div>
     </div>
   );

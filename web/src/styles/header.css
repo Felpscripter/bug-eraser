@@ -43,23 +43,6 @@
   font-weight: 650;
 }
 
-.btn-new {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  width: 100%;
-}
-
-.btn-new svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
 .nav {
   display: flex;
   flex-direction: column;
