@@ -1,0 +1,66 @@
+/* Badges */
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge-type-feature {
+  background: #e8eefc;
+  color: #274b9f;
+}
+
+.badge-type-bug {
+  background: #fdeceb;
+  color: #a3271f;
+}
+
+.badge-type-retest {
+  background: #f3e8fd;
+  color: #6b21a8;
+}
+
+.badge-type-release {
+  background: #e0f2f0;
+  color: #0b5f58;
+}
+
+.badge-test {
+  background: #eef1f4;
+  color: #4b5a68;
+}
+
+.badge-priority-low,
+.badge-severity-low {
+  background: #e7f4e4;
+  color: #2e6b27;
+}
+
+.badge-priority-medium,
+.badge-severity-medium {
+  background: #fdf3d7;
+  color: #7a5c07;
+}
+
+.badge-priority-high,
+.badge-severity-high {
+  background: #fdeadd;
+  color: #9a4a08;
+}
+
+.badge-priority-critical,
+.badge-severity-critical {
+  background: #b3261e;
+  color: #ffffff;
+}
+
+.badge-status {
+  background: #eef1f4;
+  color: #37434f;
+}
+
