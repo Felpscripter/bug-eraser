@@ -1,7 +1,5 @@
 # Bug Eraser
 
-**Find it. Report it. Erase it.**
-
 A personal hub for QA work: tasks, test checklists, systems and
 environments in one place, instead of scattered across tabs and notes.
 Built by a QA engineer, from a QA point of view.
