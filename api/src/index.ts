@@ -1,7 +1,7 @@
 import { createApp } from "./app";
 import { shouldUseMemory, type Store } from "./store";
-import { MemoryStore } from "./store-memory";
-import { MysqlStore } from "./store-mysql";
+import { MemoryStore } from "./store/memory";
+import { MysqlStore } from "./store/mysql";
 
 async function main(): Promise<void> {
   // No DB_HOST (local run / tests) -> in-memory store with the same seed.

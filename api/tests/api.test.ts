@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { createApp } from "../src/app";
 import { shouldUseMemory } from "../src/store";
-import { MemoryStore } from "../src/store-memory";
+import { MemoryStore } from "../src/store/memory";
 
 // Tests always run against the in-memory store: no MySQL or Docker needed.
 let baseUrl: string;
