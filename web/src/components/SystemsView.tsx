@@ -16,24 +16,19 @@ export function SystemsView({
   return (
     <>
       <div className="systems-header">
-        <div>
-          <h2>Systems under test</h2>
-          <p className="muted">Each system with its dev, staging and production links.</p>
-        </div>
-        <button type="button" className="btn btn-primary" onClick={onNewSystem}>
-          New system
-        </button>
+        <h2 className="page-title">Systems</h2>
+        <span className="toolbar-count">{systems.length}</span>
       </div>
       {systems.length === 0 ? (
         <div className="empty-state">
           <h2>No systems yet</h2>
-          <p>Add the first system you test, with its environment links.</p>
+          <p>Add the first system you test.</p>
           <button type="button" className="btn btn-primary" onClick={onNewSystem}>
             New system
           </button>
         </div>
       ) : (
-        <div className="systems-grid">
+        <div className="systems-list">
           {systems.map((system) => {
             const taskCount = tasks.filter((t) => t.systemId === system.id).length;
             const envs: [string, string | null][] = [
@@ -42,24 +37,25 @@ export function SystemsView({
               ['Production', system.productionUrl],
             ];
             return (
-              <article key={system.id} className="system-card">
-                <div className="system-card-header">
+              <article key={system.id} className="system-row">
+                <div className="system-main">
                   <h3>{system.name}</h3>
                   <span className="muted">{taskCount} task{taskCount === 1 ? '' : 's'}</span>
                 </div>
-                <ul className="env-list">
-                  {envs.map(([label, url]) => (
-                    <li key={label}>
-                      <span className={`env-label env-${label.toLowerCase()}`}>{label}</span>
-                      {url ? (
-                        <a href={url} target="_blank" rel="noreferrer" className="env-link">{url}</a>
-                      ) : (
-                        <span className="muted">Not set</span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                <div className="system-card-actions">
+                <div className="env-links">
+                  {envs.map(([label, url]) =>
+                    url ? (
+                      <a key={label} href={url} target="_blank" rel="noreferrer" className="env-link" title={url}>
+                        {label}
+                      </a>
+                    ) : (
+                      <span key={label} className="env-link env-link-off" title={`${label} not set`}>
+                        {label}
+                      </span>
+                    ),
+                  )}
+                </div>
+                <div className="system-actions">
                   <button type="button" className="btn btn-ghost btn-small" onClick={() => onEditSystem(system)}>
                     Edit
                   </button>

@@ -1,13 +1,12 @@
 import type { DragEvent } from 'react';
 import { TaskCard } from './TaskCard';
-import type { Id, Task, TaskStatus } from '../lib/types';
+import type { Task, TaskStatus } from '../lib/types';
 
 export function BoardColumn({
   column,
   tasks,
   hasFilters,
   isDragOver,
-  systemName,
   onOpenTask,
   onMoveTask,
   onAddTask,
@@ -19,7 +18,6 @@ export function BoardColumn({
   tasks: Task[];
   hasFilters: boolean;
   isDragOver: boolean;
-  systemName: (systemId: Id | null) => string | null;
   onOpenTask: (task: Task) => void;
   onMoveTask: (task: Task, direction: -1 | 1) => void;
   onAddTask: (status: TaskStatus) => void;
@@ -54,13 +52,12 @@ export function BoardColumn({
           <TaskCard
             key={task.id}
             task={task}
-            systemName={systemName(task.systemId)}
             onOpen={() => onOpenTask(task)}
             onMove={(direction) => onMoveTask(task, direction)}
           />
         ))}
         {tasks.length === 0 && (
-          <p className="column-empty">{hasFilters ? 'No tasks match the filters.' : 'Nothing here. Drag a card in or add a task.'}</p>
+          <p className="column-empty">{hasFilters ? 'No matches' : 'No tasks'}</p>
         )}
       </div>
     </section>

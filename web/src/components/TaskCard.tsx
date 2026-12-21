@@ -1,22 +1,20 @@
 import type { DragEvent } from 'react';
-import { Badge } from './Badge';
-import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
-import { PRIORITIES, STATUSES, TASK_TYPES, TEST_TYPES, labelOf } from '../lib/types';
+import { checklistProgress } from '../lib/taskUtils';
+import { PRIORITIES, STATUSES, labelOf } from '../lib/types';
 import type { Task } from '../lib/types';
 
 export function TaskCard({
   task,
-  systemName,
   onOpen,
   onMove,
 }: {
   task: Task;
-  systemName: string | null;
   onOpen: () => void;
   onMove: (direction: -1 | 1) => void;
 }) {
   const progress = checklistProgress(task);
   const statusIndex = STATUSES.findIndex((s) => s.value === task.status);
+  const priorityLabel = labelOf(PRIORITIES, task.priority);
 
   const onDragStart = (e: DragEvent) => {
     e.dataTransfer.setData('text/plain', task.id);
@@ -36,29 +34,17 @@ export function TaskCard({
         if (e.key === 'Enter') onOpen();
       }}
     >
-      <div className="card-badges">
-        <Badge kind="type" value={task.taskType}>{labelOf(TASK_TYPES, task.taskType)}</Badge>
-        <Badge kind="test" value={task.testType}>{labelOf(TEST_TYPES, task.testType)}</Badge>
-        <Badge kind="priority" value={task.priority}>{labelOf(PRIORITIES, task.priority)}</Badge>
-      </div>
-      <h3 className="card-title">{task.title}</h3>
-      {systemName && <p className="card-system">{systemName}</p>}
-      {progress.total > 0 && (
-        <div className="card-progress" aria-label={`Checklist ${progress.done} of ${progress.total} done`}>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
-          </div>
-          <span className="progress-label">{progress.done}/{progress.total}</span>
-        </div>
-      )}
-      <div className="card-footer">
-        {task.dueDate ? (
-          <span className={`card-due${isOverdue(task) ? ' card-due-overdue' : ''}`}>
-            {isOverdue(task) ? 'Overdue · ' : 'Due '}{formatDue(task.dueDate)}
-          </span>
-        ) : (
-          <span />
-        )}
+      <div className="card-top">
+        <span
+          className={`priority-mark priority-${task.priority}`}
+          title={`${priorityLabel} priority`}
+          aria-label={`${priorityLabel} priority`}
+        >
+          <i />
+          <i />
+          <i />
+        </span>
+        {task.taskType === 'bug' && <span className="bug-dot" title="Bug" aria-label="Bug" />}
         <span className="card-move">
           <button
             type="button"
@@ -88,6 +74,15 @@ export function TaskCard({
           </button>
         </span>
       </div>
+      <h3 className="card-title">{task.title}</h3>
+      {progress.total > 0 && (
+        <div className="card-progress" aria-label={`Checklist ${progress.done} of ${progress.total} done`}>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
+          </div>
+          <span className="progress-label">{progress.done}/{progress.total}</span>
+        </div>
+      )}
     </article>
   );
 }

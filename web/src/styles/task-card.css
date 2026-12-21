@@ -1,14 +1,15 @@
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
-  padding: 13px 14px 10px;
+  border-radius: 12px;
+  padding: 12px 14px 13px;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .card:hover {
-  border-color: #c4ced8;
+  background: #212123;
+  border-color: var(--border-strong);
 }
 
 .card:focus-visible {
@@ -16,42 +17,149 @@
   outline-offset: 1px;
 }
 
-.card-badges {
+.card-top {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-bottom: 8px;
+  align-items: center;
+  min-height: 20px;
+  margin-bottom: 5px;
+}
+
+.priority-mark {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  color: var(--faint);
+}
+
+.priority-mark i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.priority-mark i:nth-child(1) {
+  height: 5px;
+}
+
+.priority-mark i:nth-child(2) {
+  height: 8px;
+}
+
+.priority-mark i:nth-child(3) {
+  height: 11px;
+}
+
+.priority-low i:nth-child(1) {
+  opacity: 1;
+}
+
+.priority-medium {
+  color: #ffd60a;
+}
+
+.priority-medium i:nth-child(-n + 2) {
+  opacity: 1;
+}
+
+.priority-high {
+  color: #ff9f0a;
+}
+
+.priority-high i {
+  opacity: 1;
+}
+
+.priority-critical {
+  color: var(--danger);
+}
+
+.priority-critical i {
+  opacity: 1;
+}
+
+.bug-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-left: 9px;
+  flex: none;
+}
+
+.card-move {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.card:hover .card-move,
+.card:focus-within .card-move {
+  opacity: 1;
+}
+
+.move-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.move-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.move-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.move-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .card-title {
-  font-size: 15px;
-  font-weight: 650;
-}
-
-.card-system {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.45;
 }
 
 .card-progress {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 11px;
+  gap: 9px;
+  margin-top: 12px;
 }
 
 .progress-track {
   flex: 1;
-  height: 6px;
-  background: var(--surface-muted);
+  height: 3px;
+  background: var(--surface-3);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-track-large {
-  height: 8px;
-  margin-bottom: 12px;
+  height: 4px;
+  margin-bottom: 14px;
 }
 
 .progress-fill {
@@ -62,68 +170,7 @@
 }
 
 .progress-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--muted);
+  font-size: 11.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
 }
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  min-height: 26px;
-}
-
-.card-due {
-  font-size: 12.5px;
-  color: var(--muted);
-  font-weight: 600;
-}
-
-.card-due-overdue,
-.text-overdue {
-  color: var(--danger);
-}
-
-.card-move {
-  display: inline-flex;
-  gap: 4px;
-}
-
-.move-btn {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--muted);
-}
-
-.move-btn svg {
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.move-btn:hover:not(:disabled) {
-  color: var(--accent-hover);
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.move-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-

@@ -1,73 +1,69 @@
 .board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(228px, 1fr));
+  gap: 22px;
   align-items: start;
 }
 
 .column {
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px;
-  min-height: 240px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  border-radius: 16px;
+  padding: 6px 6px 10px;
+  min-height: 220px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .column-dragover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  background: #141518;
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .column-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 2px 4px 12px;
+  gap: 7px;
+  padding: 4px 8px 14px;
 }
 
 .column-header h2 {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .column-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--faint);
   flex: none;
 }
 
-.column-todo .column-dot {
-  background: #8a97a5;
-}
-
 .column-in_progress .column-dot {
-  background: #2563eb;
+  background: #ffd60a;
 }
 
 .column-in_review .column-dot {
-  background: #b45309;
+  background: #bf5af2;
 }
 
 .column-done .column-dot {
-  background: var(--accent);
+  background: #30d158;
 }
 
 .column-count {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 999px;
-  padding: 1px 8px;
+  color: var(--faint);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .column-add {
   margin-left: auto;
+  opacity: 0;
+}
+
+.column:hover .column-add,
+.column:focus-within .column-add {
+  opacity: 1;
 }
 
 .column-cards {
@@ -77,13 +73,9 @@
 }
 
 .column-empty {
-  margin: 6px 4px;
-  color: var(--muted);
-  font-size: 13px;
+  margin: 0;
+  color: var(--faint);
+  font-size: 12.5px;
   text-align: center;
-  padding: 18px 8px;
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.5);
+  padding: 22px 8px;
 }
-

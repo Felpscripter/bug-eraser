@@ -1,7 +1,7 @@
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 16px 14px;
 }
 
 .form-grid-single {
@@ -19,24 +19,24 @@
 }
 
 .field-label {
-  font-size: 13px;
-  font-weight: 650;
-  color: #37434f;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
 }
 
 .textarea {
   resize: vertical;
   min-height: 44px;
+  line-height: 1.5;
 }
 
 .form-section-title {
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--accent-hover);
+  letter-spacing: 0.06em;
+  color: var(--faint);
   border-top: 1px solid var(--border);
-  padding-top: 16px;
-  margin-top: 2px;
+  padding-top: 18px;
+  margin-top: 4px;
 }
-

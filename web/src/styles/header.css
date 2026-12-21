@@ -1,27 +1,25 @@
-.header {
-  background: var(--header-bg);
-  color: #f2f5f8;
-}
-
-.header-inner {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 16px 24px;
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 14px 18px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  padding: 0 8px;
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
+  width: 26px;
+  height: 26px;
   flex: none;
 }
 
@@ -41,51 +39,80 @@
 }
 
 .brand h1 {
-  font-size: 24px;
-  letter-spacing: 0.2px;
+  font-size: 15px;
+  font-weight: 650;
 }
 
-.tagline {
-  margin: 2px 0 0;
-  color: #9fb0c0;
-  font-size: 13px;
+.btn-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+}
+
+.btn-new svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .nav {
   display: flex;
-  gap: 6px;
-  margin-left: auto;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .nav-btn {
   appearance: none;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
-  color: #c6d2de;
+  color: var(--muted);
   font: inherit;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 550;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.nav-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
 }
 
 .nav-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  background: var(--surface);
 }
 
 .nav-btn-active {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-.demo-bar {
-  background: #fdf3d7;
-  color: #6b5510;
-  text-align: center;
-  font-size: 13px;
-  padding: 7px 16px;
-  border-bottom: 1px solid #eedfae;
+.sidebar-spacer {
+  flex: 1;
 }
 
+.demo-note {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}

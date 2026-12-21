@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Badge } from './Badge';
 import { Modal } from './Modal';
 import { bugReportMarkdown, copyText } from '../lib/bugReport';
 import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
@@ -67,15 +66,15 @@ export function TaskDetail({
   return (
     <Modal title={task.title} subtitle={systemName ?? undefined} onClose={onClose} wide>
       <div className="modal-body">
-        <div className="card-badges">
-          <Badge kind="type" value={task.taskType}>{labelOf(TASK_TYPES, task.taskType)}</Badge>
-          <Badge kind="test" value={task.testType}>{labelOf(TEST_TYPES, task.testType)}</Badge>
-          <Badge kind="priority" value={task.priority}>{labelOf(PRIORITIES, task.priority)} priority</Badge>
-          <Badge kind="status" value={task.status}>{labelOf(STATUSES, task.status)}</Badge>
-          {isBug && task.severity && (
-            <Badge kind="severity" value={task.severity}>{labelOf(PRIORITIES, task.severity)} severity</Badge>
-          )}
-        </div>
+        <p className="detail-meta">
+          {[
+            labelOf(TASK_TYPES, task.taskType),
+            labelOf(TEST_TYPES, task.testType),
+            `${labelOf(PRIORITIES, task.priority)} priority`,
+            labelOf(STATUSES, task.status),
+            ...(isBug && task.severity ? [`${labelOf(PRIORITIES, task.severity)} severity`] : []),
+          ].join(' · ')}
+        </p>
 
         <div className="detail-grid">
           <DetailField label="System">{systemName ?? '—'}</DetailField>
@@ -106,7 +105,7 @@ export function TaskDetail({
             <div className="section-header">
               <h3>Bug report</h3>
               <button type="button" className="btn btn-secondary btn-small" onClick={copyReport}>
-                Copy bug report (Markdown)
+                Copy as Markdown
               </button>
             </div>
             {task.stepsToReproduce && (
@@ -128,7 +127,7 @@ export function TaskDetail({
               </>
             )}
             {!task.stepsToReproduce && !task.expectedResult && !task.actualResult && (
-              <p className="muted">No reproduction details yet. Edit the task to add steps, expected and actual results.</p>
+              <p className="muted">No reproduction details yet.</p>
             )}
             {task.evidenceUrl && (
               <p className="detail-text">
@@ -192,14 +191,14 @@ export function TaskDetail({
                 </button>
               </li>
             ))}
-            {task.checklist.length === 0 && <li className="muted checklist-empty">No checklist items yet. Add the first test step below.</li>}
+            {task.checklist.length === 0 && <li className="muted checklist-empty">No items yet.</li>}
           </ul>
           <form className="checklist-add" onSubmit={submitNewItem}>
             <input
               className="input"
               value={newItem}
               onChange={(e) => setNewItem(e.target.value)}
-              placeholder="Add a checklist item…"
+              placeholder="Add item…"
               aria-label="New checklist item"
             />
             <button type="submit" className="btn btn-secondary" disabled={!newItem.trim()}>Add</button>

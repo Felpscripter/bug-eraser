@@ -297,7 +297,7 @@ export default function App() {
         {loading ? (
           <div className="loading" role="status">
             <div className="spinner" aria-hidden="true" />
-            <p>Loading your board…</p>
+            <p>Loading…</p>
           </div>
         ) : view === 'board' ? (
           <>
@@ -322,7 +322,7 @@ export default function App() {
             {tasks.length === 0 ? (
               <div className="empty-state">
                 <h2>No tasks yet</h2>
-                <p>Create your first test task and start erasing bugs.</p>
+                <p>Create your first test task.</p>
                 <button type="button" className="btn btn-primary" onClick={() => setTaskEditor({ mode: 'new', status: 'todo' })}>
                   New task
                 </button>
@@ -333,7 +333,6 @@ export default function App() {
                 hasFilters={hasFilters}
                 dragOverStatus={dragOverStatus}
                 onDragOverStatusChange={setDragOverStatus}
-                systemName={systemName}
                 onOpenTask={(task) => setSelectedTaskId(task.id)}
                 onMoveTask={moveTaskBy}
                 onAddTask={(status) => setTaskEditor({ mode: 'new', status })}
@@ -351,11 +350,6 @@ export default function App() {
           />
         )}
       </main>
-
-      <footer className="footer">
-        <span>Bug Eraser — the QA hub.</span>
-        <span className="muted">Find it. Report it. Erase it.</span>
-      </footer>
 
       {selectedTask && !taskEditor && (
         <TaskDetail
