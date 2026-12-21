@@ -7,7 +7,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-bug_eraser}
       MYSQL_USER: ${MYSQL_USER:-bug_eraser}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-bug_eraser}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-bug_eraser_root}
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
@@ -17,6 +17,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: ./api
+    container_name: bug-eraser-api
+    restart: unless-stopped
+    environment:
+      PORT: 3333
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-bug_eraser}
+      DB_USER: ${MYSQL_USER:-bug_eraser}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-bug_eraser}
+    ports:
+      - "${API_PORT:-3333}:3333"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:${API_PORT:-3333}
+    container_name: bug-eraser-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - api
 
 volumes:
   bug-eraser-data:
