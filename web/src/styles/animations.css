@@ -1,0 +1,217 @@
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sidebar-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sidebar-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes modal-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sidebar {
+  animation: sidebar-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-closing {
+  animation: sidebar-out 0.22s ease-in forwards;
+}
+
+.sidebar-show-btn {
+  animation: pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.main {
+  animation: fade-in 0.24s ease-out;
+}
+
+.overlay {
+  animation: fade-in 0.18s ease-out;
+}
+
+.overlay-closing {
+  animation: fade-out 0.16s ease-in forwards;
+}
+
+.modal {
+  animation: modal-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay-closing .modal {
+  animation: modal-out 0.16s ease-in forwards;
+}
+
+.column-cards .card {
+  animation: card-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.column-cards .card:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.column-cards .card:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.column-cards .card:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.column-cards .card:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+.column-cards .card:nth-child(n + 6) {
+  animation-delay: 0.2s;
+}
+
+.card {
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.16s ease,
+    box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.card:active {
+  transform: translateY(0) scale(0.995);
+}
+
+.card-drag-overlay .card {
+  animation: none;
+}
+
+.system-row {
+  animation: card-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  transition: background 0.15s ease;
+}
+
+.toast {
+  animation: toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn,
+.icon-btn,
+.nav-btn,
+.sidebar-toggle,
+.sidebar-show-btn,
+.move-btn,
+.env-link {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    transform 0.12s ease, opacity 0.15s ease;
+}
+
+.btn:active:not(:disabled),
+.icon-btn:active,
+.nav-btn:active,
+.sidebar-toggle:active,
+.sidebar-show-btn:active {
+  transform: scale(0.96);
+}
+
+.input,
+.search-box,
+select.input {
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus,
+.search-box:focus-within {
+  box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

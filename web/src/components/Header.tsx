@@ -8,15 +8,17 @@ export function Header({
   demoMode,
   loading,
   onHide,
+  closing = false,
 }: {
   view: View;
   onViewChange: (view: View) => void;
   demoMode: boolean;
   loading: boolean;
   onHide: () => void;
+  closing?: boolean;
 }) {
   return (
-    <header className="sidebar">
+    <header className={`sidebar${closing ? ' sidebar-closing' : ''}`}>
       <div className="brand">
         <Logo />
         <h1>Bug Eraser</h1>

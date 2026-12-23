@@ -33,6 +33,15 @@ export default function App() {
   const [sidebarHidden, setSidebarHidden] = useState(
     () => window.localStorage.getItem('bug-eraser-sidebar') === 'hidden',
   );
+  const [sidebarClosing, setSidebarClosing] = useState(false);
+  const hideSidebar = () => {
+    if (sidebarClosing) return;
+    setSidebarClosing(true);
+    window.setTimeout(() => {
+      setSidebarHidden(true);
+      setSidebarClosing(false);
+    }, 220);
+  };
   const toastTimer = useRef<number | undefined>(undefined);
 
   const notify = (message: string) => {
@@ -307,7 +316,8 @@ export default function App() {
           onViewChange={setView}
           demoMode={demoMode}
           loading={loading}
-          onHide={() => setSidebarHidden(true)}
+          onHide={hideSidebar}
+          closing={sidebarClosing}
         />
       )}
       {sidebarHidden && (
