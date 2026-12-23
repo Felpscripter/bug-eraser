@@ -1,6 +1,7 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { TaskCard } from './TaskCard';
 import { columnColorHex } from '../lib/types';
+import { useI18n } from '../lib/i18n';
 import type { BoardColumn as BoardColumnType, Id, Task, TaskStatus } from '../lib/types';
 
 export function BoardColumn({
@@ -28,21 +29,23 @@ export function BoardColumn({
   onAddTask: (status: TaskStatus) => void;
   onCardPointerDown: (task: Task, e: ReactPointerEvent<HTMLElement>) => void;
 }) {
+  const { t, columnName, language } = useI18n();
+  const displayName = columnName(column);
   return (
     <section
       className={`column${isDragOver ? ' column-dragover' : ''}`}
       data-status={column.id}
-      aria-label={`${column.name} column`}
+      aria-label={t('board.columnAria', { column: displayName })}
     >
       <div className="column-header">
         <span className="column-dot" style={{ background: columnColorHex(column.color) }} aria-hidden="true" />
-        <h2>{column.name}</h2>
-        <span className="column-count">{tasks.length}</span>
+        <h2>{displayName}</h2>
+        <span className="column-count">{new Intl.NumberFormat(language).format(tasks.length)}</span>
         <button
           type="button"
           className="icon-btn icon-btn-small column-add"
-          aria-label={`Add task to ${column.name}`}
-          title={`Add task to ${column.name}`}
+          aria-label={t('board.addTaskTo', { column: displayName })}
+          title={t('board.addTaskTo', { column: displayName })}
           onClick={() => onAddTask(column.id)}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
@@ -62,7 +65,7 @@ export function BoardColumn({
           />
         ))}
         {tasks.length === 0 && (
-          <p className="column-empty">{hasFilters ? 'No matches' : 'No tasks'}</p>
+          <p className="column-empty">{hasFilters ? t('board.noMatches') : t('board.noTasks')}</p>
         )}
       </div>
     </section>

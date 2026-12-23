@@ -7,7 +7,9 @@ import type { View } from './components/Header';
 import { SystemForm } from './components/SystemForm';
 import { TaskDetail } from './components/TaskDetail';
 import { TaskForm } from './components/TaskForm';
+import { LanguageSelector } from './components/LanguageSelector';
 import { ThemeToggle } from './components/ThemeToggle';
+import { LanguageProvider, useI18n } from './lib/i18n';
 import type { Theme } from './components/ThemeToggle';
 import { Toolbar } from './components/Toolbar';
 import { api } from './lib/api';
@@ -34,6 +36,15 @@ import type {
 } from './lib/types';
 
 export default function App() {
+  return (
+    <LanguageProvider>
+      <AppInner />
+    </LanguageProvider>
+  );
+}
+
+function AppInner() {
+  const { t, taskCount, columnName } = useI18n();
   const [view, setView] = useState<View>('board');
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
@@ -171,7 +182,7 @@ export default function App() {
       await api.updateTask(task.id, { status });
     } catch {
       patchTaskLocal(task.id, { status: previous });
-      notify('Could not move the task — the API did not respond. The card was put back.');
+      notify(t('toast.moveFailed'));
     }
   };
 
@@ -193,7 +204,7 @@ export default function App() {
           if (created) setTasks((prev) => [created, ...prev]);
           else setTasks(await api.listTasks());
         }
-        notify('Task created.');
+        notify(t('toast.taskCreated'));
       } else {
         const id = taskEditor.task.id;
         if (demoMode) {
@@ -206,11 +217,11 @@ export default function App() {
             patchTaskLocal(id, input);
           }
         }
-        notify('Task saved.');
+        notify(t('toast.taskSaved'));
       }
       setTaskEditor(null);
     } catch {
-      notify('Could not save the task — the API did not respond.');
+      notify(t('toast.taskSaveFailed'));
     } finally {
       setSaving(false);
     }
@@ -218,9 +229,9 @@ export default function App() {
 
   const askDeleteTask = (task: Task) => {
     setConfirm({
-      title: 'Delete task?',
-      message: `"${task.title}" and its checklist will be permanently deleted.`,
-      actionLabel: 'Delete task',
+      title: t('confirm.deleteTaskTitle'),
+      message: t('confirm.deleteTaskMessage', { title: task.title }),
+      actionLabel: t('detail.deleteTask'),
       onConfirm: () => {
         setConfirm(null);
         void (async () => {
@@ -228,9 +239,9 @@ export default function App() {
             if (!demoMode) await api.deleteTask(task.id);
             setTasks((prev) => prev.filter((t) => t.id !== task.id));
             setSelectedTaskId(null);
-            notify('Task deleted.');
+            notify(t('toast.taskDeleted'));
           } catch {
-            notify('Could not delete the task — the API did not respond.');
+            notify(t('toast.taskDeleteFailed'));
           }
         })();
       },
@@ -259,7 +270,7 @@ export default function App() {
       setTasks((prev) =>
         prev.map((t) => (t.id === task.id ? { ...t, checklist: t.checklist.filter((i) => i.id !== tempId) } : t)),
       );
-      notify('Could not add the checklist item — the API did not respond.');
+      notify(t('toast.checklistAddFailed'));
     }
   };
 
@@ -276,7 +287,7 @@ export default function App() {
       }
     } catch {
       patchTaskLocal(task.id, { checklist: previous });
-      notify('Could not update the checklist item — the API did not respond.');
+      notify(t('toast.checklistUpdateFailed'));
     }
   };
 
@@ -288,7 +299,7 @@ export default function App() {
       await api.deleteChecklistItem(task.id, itemId);
     } catch {
       patchTaskLocal(task.id, { checklist: previous });
-      notify('Could not delete the checklist item — the API did not respond.');
+      notify(t('toast.checklistDeleteFailed'));
     }
   };
 
@@ -304,7 +315,7 @@ export default function App() {
           if (created) setSystems((prev) => [...prev, created]);
           else setSystems(await api.listSystems());
         }
-        notify('System created.');
+        notify(t('toast.systemCreated'));
       } else {
         const id = systemEditor.system.id;
         if (demoMode) {
@@ -313,11 +324,11 @@ export default function App() {
           const updated = await api.updateSystem(id, input);
           setSystems((prev) => prev.map((s) => (s.id === id ? (updated ?? { ...s, ...input }) : s)));
         }
-        notify('System saved.');
+        notify(t('toast.systemSaved'));
       }
       setSystemEditor(null);
     } catch {
-      notify('Could not save the system — the API did not respond.');
+      notify(t('toast.systemSaveFailed'));
     } finally {
       setSaving(false);
     }
@@ -326,12 +337,12 @@ export default function App() {
   const askDeleteSystem = (system: SystemItem) => {
     const linked = tasks.filter((t) => t.systemId === system.id).length;
     setConfirm({
-      title: 'Delete system?',
+      title: t('confirm.deleteSystemTitle'),
       message:
         linked > 0
-          ? `"${system.name}" will be deleted. Its ${linked} linked task${linked === 1 ? '' : 's'} will stay on the board without a system.`
-          : `"${system.name}" will be permanently deleted.`,
-      actionLabel: 'Delete system',
+          ? t('confirm.deleteSystemLinked', { name: system.name, tasks: taskCount(linked) })
+          : t('confirm.deleteSystemMessage', { name: system.name }),
+      actionLabel: t('confirm.deleteSystemAction'),
       onConfirm: () => {
         setConfirm(null);
         void (async () => {
@@ -340,9 +351,9 @@ export default function App() {
             setSystems((prev) => prev.filter((s) => s.id !== system.id));
             setTasks((prev) => prev.map((t) => (t.systemId === system.id ? { ...t, systemId: null } : t)));
             if (systemFilter === system.id) setSystemFilter('');
-            notify('System deleted.');
+            notify(t('toast.systemDeleted'));
           } catch {
-            notify('Could not delete the system — the API did not respond.');
+            notify(t('toast.systemDeleteFailed'));
           }
         })();
       },
@@ -369,9 +380,9 @@ export default function App() {
           setColumns(orderColumns(await api.listColumns()));
         }
       }
-      notify('Column created.');
+      notify(t('toast.columnCreated'));
     } catch {
-      notify('Could not create the column — the API did not respond.');
+      notify(t('toast.columnCreateFailed'));
     } finally {
       setSaving(false);
     }
@@ -399,7 +410,7 @@ export default function App() {
       await api.updateColumn(column.id, patch);
     } catch {
       setColumns(previous);
-      notify('Could not update the column — the API did not respond.');
+      notify(t('toast.columnUpdateFailed'));
     }
   };
 
@@ -409,12 +420,16 @@ export default function App() {
     const movedTo = remaining[0];
     const linked = tasks.filter((task) => task.status === column.id).length;
     setConfirm({
-      title: 'Delete column?',
+      title: t('confirm.deleteColumnTitle'),
       message:
         linked > 0
-          ? `"${column.name}" will be deleted. Its ${linked} task${linked === 1 ? '' : 's'} will move to "${movedTo.name}".`
-          : `"${column.name}" will be permanently deleted.`,
-      actionLabel: 'Delete column',
+          ? t('confirm.deleteColumnLinked', {
+              name: columnName(column),
+              tasks: taskCount(linked),
+              target: columnName(movedTo),
+            })
+          : t('confirm.deleteColumnMessage', { name: columnName(column) }),
+      actionLabel: t('confirm.deleteColumnAction'),
       onConfirm: () => {
         setConfirm(null);
         void (async () => {
@@ -434,11 +449,11 @@ export default function App() {
             );
             notify(
               movedTasks > 0
-                ? `Column deleted. ${movedTasks} task${movedTasks === 1 ? '' : 's'} moved to the first column.`
-                : 'Column deleted.',
+                ? t('toast.columnDeletedMoved', { tasks: taskCount(movedTasks) })
+                : t('toast.columnDeleted'),
             );
           } catch {
-            notify('Could not delete the column — the API did not respond.');
+            notify(t('toast.columnDeleteFailed'));
           }
         })();
       },
@@ -465,13 +480,14 @@ export default function App() {
         <button
           type="button"
           className="sidebar-show-btn"
-          aria-label="Show sidebar"
-          title="Show sidebar"
+          aria-label={t('sidebar.show')}
+          title={t('sidebar.show')}
           onClick={() => setSidebarHidden(false)}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6 2.5v11" /></svg>
         </button>
       )}
+      <LanguageSelector />
       <ThemeToggle
         theme={theme}
         onToggle={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
@@ -481,7 +497,7 @@ export default function App() {
         {loading ? (
           <div className="loading" role="status">
             <div className="spinner" aria-hidden="true" />
-            <p>Loading…</p>
+            <p>{t('common.loading')}</p>
           </div>
         ) : view === 'board' ? (
           <>
@@ -506,8 +522,8 @@ export default function App() {
 
             {tasks.length === 0 ? (
               <div className="empty-state">
-                <h2>No tasks yet</h2>
-                <p>Create your first test task.</p>
+                <h2>{t('board.noTasksYet')}</h2>
+                <p>{t('board.createFirst')}</p>
               </div>
             ) : (
               <Board

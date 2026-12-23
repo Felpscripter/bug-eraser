@@ -1,5 +1,7 @@
 import { CreateButton } from './CreateButton';
 import { PRIORITIES } from '../lib/types';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/i18n';
 import type { SystemItem } from '../lib/types';
 
 export function Toolbar({
@@ -29,12 +31,14 @@ export function Toolbar({
   totalCount: number;
   onNewTask: () => void;
 }) {
+  const { t, language } = useI18n();
+  const number = (value: number) => new Intl.NumberFormat(language).format(value);
   return (
     <div className="toolbar">
       <div className="toolbar-row">
-        <h2 className="page-title">Board</h2>
+        <h2 className="page-title">{t('nav.board')}</h2>
         <span className="toolbar-count">
-          {filteredCount} of {totalCount}
+          {t('board.countOf', { filtered: number(filteredCount), total: number(totalCount) })}
         </span>
       </div>
       <div className="toolbar-filters">
@@ -44,28 +48,28 @@ export function Toolbar({
             className="search-input"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search"
-            aria-label="Search tasks"
+            placeholder={t('common.search')}
+            aria-label={t('board.searchTasks')}
           />
         </div>
-        <select className="input toolbar-select" value={systemFilter} onChange={(e) => onSystemFilterChange(e.target.value)} aria-label="Filter by system">
-          <option value="">All systems</option>
+        <select className="input toolbar-select" value={systemFilter} onChange={(e) => onSystemFilterChange(e.target.value)} aria-label={t('board.filterSystem')}>
+          <option value="">{t('board.allSystems')}</option>
           {systems.map((s) => (
             <option key={s.id} value={s.id}>{s.name}</option>
           ))}
         </select>
-        <select className="input toolbar-select" value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value)} aria-label="Filter by priority">
-          <option value="">All priorities</option>
+        <select className="input toolbar-select" value={priorityFilter} onChange={(e) => onPriorityFilterChange(e.target.value)} aria-label={t('board.filterPriority')}>
+          <option value="">{t('board.allPriorities')}</option>
           {PRIORITIES.map((p) => (
-            <option key={p.value} value={p.value}>{p.label}</option>
+            <option key={p.value} value={p.value}>{t(`priority.${p.value}` as MessageKey)}</option>
           ))}
         </select>
         {hasFilters && (
           <button type="button" className="btn btn-ghost btn-small" onClick={onClearFilters}>
-            Clear
+            {t('common.clear')}
           </button>
         )}
-        <CreateButton label="New task" onClick={onNewTask} />
+        <CreateButton label={t('board.newTask')} onClick={onNewTask} />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { checklistProgress } from '../lib/taskUtils';
-import { PRIORITIES, labelOf } from '../lib/types';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/i18n';
 import type { Task } from '../lib/types';
 
 export function TaskCard({
@@ -20,8 +21,10 @@ export function TaskCard({
   canMoveNext?: boolean;
   onPointerDown?: (e: ReactPointerEvent<HTMLElement>) => void;
 }) {
+  const { t, language } = useI18n();
   const progress = checklistProgress(task);
-  const priorityLabel = labelOf(PRIORITIES, task.priority);
+  const priorityLabel = t(`priority.${task.priority}` as MessageKey);
+  const number = (value: number) => new Intl.NumberFormat(language).format(value);
 
   return (
     <article
@@ -30,7 +33,7 @@ export function TaskCard({
       onClick={onOpen}
       tabIndex={0}
       role="button"
-      aria-label={`Open task: ${task.title}`}
+      aria-label={t('card.openTask', { title: task.title })}
       onKeyDown={(e) => {
         if (e.key === 'Enter') onOpen();
       }}
@@ -38,21 +41,21 @@ export function TaskCard({
       <div className="card-top">
         <span
           className={`priority-mark priority-${task.priority}`}
-          title={`${priorityLabel} priority`}
-          aria-label={`${priorityLabel} priority`}
+          title={t('card.priority', { priority: priorityLabel })}
+          aria-label={t('card.priority', { priority: priorityLabel })}
         >
           <i />
           <i />
           <i />
         </span>
-        {task.taskType === 'bug' && <span className="bug-dot" title="Bug" aria-label="Bug" />}
+        {task.taskType === 'bug' && <span className="bug-dot" title={t('card.bug')} aria-label={t('card.bug')} />}
         <span className="card-move">
           <button
             type="button"
             className="move-btn"
             disabled={!canMovePrev}
-            aria-label="Move to previous column"
-            title="Move to previous column"
+            aria-label={t('card.movePrev')}
+            title={t('card.movePrev')}
             onClick={(e) => {
               e.stopPropagation();
               onMove(-1);
@@ -64,8 +67,8 @@ export function TaskCard({
             type="button"
             className="move-btn"
             disabled={!canMoveNext}
-            aria-label="Move to next column"
-            title="Move to next column"
+            aria-label={t('card.moveNext')}
+            title={t('card.moveNext')}
             onClick={(e) => {
               e.stopPropagation();
               onMove(1);
@@ -77,11 +80,11 @@ export function TaskCard({
       </div>
       <h3 className="card-title">{task.title}</h3>
       {progress.total > 0 && (
-        <div className="card-progress" aria-label={`Checklist ${progress.done} of ${progress.total} done`}>
+        <div className="card-progress" aria-label={t('card.checklistProgress', { done: number(progress.done), total: number(progress.total) })}>
           <div className="progress-track">
             <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
           </div>
-          <span className="progress-label">{progress.done}/{progress.total}</span>
+          <span className="progress-label">{number(progress.done)}/{number(progress.total)}</span>
         </div>
       )}
     </article>

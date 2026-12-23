@@ -1,3 +1,5 @@
+import { useI18n } from '../lib/i18n';
+
 export type Theme = 'dark' | 'light';
 
 export function ThemeToggle({
@@ -7,13 +9,15 @@ export function ThemeToggle({
   theme: Theme;
   onToggle: () => void;
 }) {
+  const { t } = useI18n();
   const next = theme === 'dark' ? 'light' : 'dark';
+  const label = t('theme.switch', { theme: t(next === 'light' ? 'theme.light' : 'theme.dark') });
   return (
     <button
       type="button"
       className="theme-toggle"
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      aria-label={label}
+      title={label}
       onClick={onToggle}
     >
       {theme === 'dark' ? (
