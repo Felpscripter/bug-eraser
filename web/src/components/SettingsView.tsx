@@ -4,6 +4,8 @@ import { SystemsSection } from './SystemsView';
 import { CreateButton } from './CreateButton';
 import { COLUMN_COLORS, columnColorHex } from '../lib/types';
 import type { BoardColumn, ColumnInput, ColumnPatch, SystemItem, Task } from '../lib/types';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/i18n';
 
 export function SettingsView({
   columns,
@@ -28,25 +30,24 @@ export function SettingsView({
   onEditSystem: (system: SystemItem) => void;
   onDeleteSystem: (system: SystemItem) => void;
 }) {
+  const { t, taskCount, columnName, language } = useI18n();
   const [creating, setCreating] = useState(false);
 
   return (
     <>
       <div className="systems-header">
-        <h2 className="page-title">Settings</h2>
+        <h2 className="page-title">{t('nav.settings')}</h2>
       </div>
-      <section className="settings-section" aria-label="Board columns">
+      <section className="settings-section" aria-label={t('settings.boardColumns')}>
         <div className="settings-section-head">
-          <h3>Board columns</h3>
-          <CreateButton label="New column" onClick={() => setCreating(true)} />
+          <h3>{t('settings.boardColumns')}</h3>
+          <CreateButton label={t('form.newColumn')} onClick={() => setCreating(true)} />
         </div>
-        <p className="settings-hint">
-          Add, rename, recolor, reorder or remove the stages of your board.
-          Deleting a column moves its tasks to the first column.
-        </p>
+        <p className="settings-hint">{t('settings.columnsHint')}</p>
         <div className="settings-list">
           {columns.map((column, index) => {
-            const taskCount = tasks.filter((task) => task.status === column.id).length;
+            const count = tasks.filter((task) => task.status === column.id).length;
+            const displayName = columnName(column);
             return (
               <article key={column.id} className="settings-row">
                 <span
@@ -55,39 +56,37 @@ export function SettingsView({
                   aria-hidden="true"
                 />
                 <input
-                  key={column.name}
+                  key={`${language}-${column.name}`}
                   className="settings-name"
-                  defaultValue={column.name}
+                  defaultValue={displayName}
                   maxLength={60}
-                  aria-label={`Rename ${column.name}`}
+                  aria-label={t('settings.renameColumn', { column: displayName })}
                   onBlur={(e) => {
                     const name = e.target.value.trim();
-                    if (name && name !== column.name) {
+                    if (name && name !== column.name && name !== displayName) {
                       onUpdateColumn(column, { name });
                     } else {
-                      e.target.value = column.name;
+                      e.target.value = displayName;
                     }
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') e.currentTarget.blur();
                     if (e.key === 'Escape') {
-                      e.currentTarget.value = column.name;
+                      e.currentTarget.value = displayName;
                       e.currentTarget.blur();
                     }
                   }}
                 />
-                <span className="muted settings-count">
-                  {taskCount} task{taskCount === 1 ? '' : 's'}
-                </span>
-                <div className="color-swatches" role="radiogroup" aria-label={`Color of ${column.name}`}>
+                <span className="muted settings-count">{taskCount(count)}</span>
+                <div className="color-swatches" role="radiogroup" aria-label={t('settings.colorOf', { column: displayName })}>
                   {COLUMN_COLORS.map((entry) => (
                     <button
                       key={entry.value}
                       type="button"
                       role="radio"
                       aria-checked={column.color === entry.value}
-                      aria-label={entry.label}
-                      title={entry.label}
+                      aria-label={t(`color.${entry.value}` as MessageKey)}
+                      title={t(`color.${entry.value}` as MessageKey)}
                       className={`color-swatch color-swatch-small${column.color === entry.value ? ' color-swatch-selected' : ''}`}
                       style={{ background: columnColorHex(entry.value) }}
                       onClick={() => {
@@ -102,8 +101,8 @@ export function SettingsView({
                   <button
                     type="button"
                     className="icon-btn icon-btn-small"
-                    aria-label={`Move ${column.name} up`}
-                    title="Move up"
+                    aria-label={t('settings.moveUpAria', { column: displayName })}
+                    title={t('settings.moveUp')}
                     disabled={index === 0}
                     onClick={() => onUpdateColumn(column, { position: index - 1 })}
                   >
@@ -112,8 +111,8 @@ export function SettingsView({
                   <button
                     type="button"
                     className="icon-btn icon-btn-small"
-                    aria-label={`Move ${column.name} down`}
-                    title="Move down"
+                    aria-label={t('settings.moveDownAria', { column: displayName })}
+                    title={t('settings.moveDown')}
                     disabled={index === columns.length - 1}
                     onClick={() => onUpdateColumn(column, { position: index + 1 })}
                   >
@@ -123,10 +122,10 @@ export function SettingsView({
                     type="button"
                     className="btn btn-danger-ghost btn-small"
                     disabled={columns.length <= 1}
-                    title={columns.length <= 1 ? 'The board needs at least one column' : undefined}
+                    title={columns.length <= 1 ? t('settings.lastColumn') : undefined}
                     onClick={() => onDeleteColumn(column)}
                   >
-                    Delete
+                    {t('common.delete')}
                   </button>
                 </div>
               </article>

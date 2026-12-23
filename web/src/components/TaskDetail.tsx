@@ -3,9 +3,9 @@ import type { FormEvent, ReactNode } from 'react';
 import { Modal } from './Modal';
 import { bugReportMarkdown, copyText } from '../lib/bugReport';
 import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
-import { columnLabel } from '../lib/columns';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/i18n';
 import { isPlaceholderUrl } from '../lib/url';
-import { PRIORITIES, TASK_TYPES, TEST_TYPES, labelOf } from '../lib/types';
 import type { BoardColumn, Id, Task } from '../lib/types';
 
 function DetailField({ label, children }: { label: string; children: ReactNode }) {
@@ -42,6 +42,8 @@ export function TaskDetail({
   onDeleteChecklist: (itemId: Id) => void;
   notify: (message: string) => void;
 }) {
+  const { t, language, columnName } = useI18n();
+  const number = (value: number) => new Intl.NumberFormat(language).format(value);
   const [newItem, setNewItem] = useState('');
   const [editingItemId, setEditingItemId] = useState<Id | null>(null);
   const [editingText, setEditingText] = useState('');
@@ -64,7 +66,7 @@ export function TaskDetail({
 
   const copyReport = async () => {
     const ok = await copyText(bugReportMarkdown(task, systemName, columns));
-    notify(ok ? 'Bug report copied as Markdown.' : 'Could not copy automatically — your browser blocked it.');
+    notify(ok ? t('toast.reportCopied') : t('toast.copyBlocked'));
   };
 
   return (
@@ -72,36 +74,40 @@ export function TaskDetail({
       <div className="modal-body">
         <p className="detail-meta">
           {[
-            labelOf(TASK_TYPES, task.taskType),
-            labelOf(TEST_TYPES, task.testType),
-            `${labelOf(PRIORITIES, task.priority)} priority`,
-            columnLabel(columns, task.status),
-            ...(isBug && task.severity ? [`${labelOf(PRIORITIES, task.severity)} severity`] : []),
+            t(`taskType.${task.taskType}` as MessageKey),
+            t(`testType.${task.testType}` as MessageKey),
+            t('card.priority', { priority: t(`priority.${task.priority}` as MessageKey) }),
+            columns.find((column) => column.id === task.status)
+              ? columnName(columns.find((column) => column.id === task.status)!)
+              : task.status,
+            ...(isBug && task.severity
+              ? [t('detail.severitySuffix', { severity: t(`priority.${task.severity}` as MessageKey) })]
+              : []),
           ].join(' · ')}
         </p>
 
         <div className="detail-grid">
-          <DetailField label="System">{systemName ?? '—'}</DetailField>
-          <DetailField label="Due date">
+          <DetailField label={t('detail.system')}>{systemName ?? '—'}</DetailField>
+          <DetailField label={t('detail.dueDate')}>
             {task.dueDate ? (
               <span className={isOverdue(task) ? 'text-overdue' : undefined}>
-                {formatDue(task.dueDate)}{isOverdue(task) ? ' (overdue)' : ''}
+                {formatDue(task.dueDate, language)}{isOverdue(task) ? ` (${t('detail.overdue')})` : ''}
               </span>
             ) : '—'}
           </DetailField>
-          {isBug && <DetailField label="Assigned dev">{task.assigneeDev ?? '—'}</DetailField>}
-          <DetailField label="External link">
+          {isBug && <DetailField label={t('detail.assignedDev')}>{task.assigneeDev ?? '—'}</DetailField>}
+          <DetailField label={t('detail.externalLink')}>
             {task.externalLink && !isPlaceholderUrl(task.externalLink) ? (
-              <a href={task.externalLink} target="_blank" rel="noreferrer">Open link</a>
+              <a href={task.externalLink} target="_blank" rel="noreferrer">{t('detail.openLink')}</a>
             ) : task.externalLink ? (
-              <span title="Sample link — edit the task to set the real URL">Open link</span>
+              <span title={t('detail.sampleLink')}>{t('detail.openLink')}</span>
             ) : '—'}
           </DetailField>
         </div>
 
         {task.description && (
           <section className="detail-section">
-            <h3>Description</h3>
+            <h3>{t('detail.description')}</h3>
             <p className="detail-text">{task.description}</p>
           </section>
         )}
@@ -109,37 +115,37 @@ export function TaskDetail({
         {isBug && (
           <section className="detail-section bug-section">
             <div className="section-header">
-              <h3>Bug report</h3>
+              <h3>{t('detail.bugReport')}</h3>
               <button type="button" className="btn btn-secondary btn-small" onClick={copyReport}>
-                Copy as Markdown
+                {t('detail.copyMarkdown')}
               </button>
             </div>
             {task.stepsToReproduce && (
               <>
-                <h4>Steps to reproduce</h4>
+                <h4>{t('detail.steps')}</h4>
                 <p className="detail-text">{task.stepsToReproduce}</p>
               </>
             )}
             {task.expectedResult && (
               <>
-                <h4>Expected result</h4>
+                <h4>{t('detail.expected')}</h4>
                 <p className="detail-text">{task.expectedResult}</p>
               </>
             )}
             {task.actualResult && (
               <>
-                <h4>Actual result</h4>
+                <h4>{t('detail.actual')}</h4>
                 <p className="detail-text">{task.actualResult}</p>
               </>
             )}
             {!task.stepsToReproduce && !task.expectedResult && !task.actualResult && (
-              <p className="muted">No reproduction details yet.</p>
+              <p className="muted">{t('detail.noRepro')}</p>
             )}
             {task.evidenceUrl && (
               <p className="detail-text">
-                Evidence:{' '}
+                {t('detail.evidence')}:{' '}
                 {isPlaceholderUrl(task.evidenceUrl) ? (
-                  <span title="Sample link — edit the task to set the real URL">{task.evidenceUrl}</span>
+                  <span title={t('detail.sampleLink')}>{task.evidenceUrl}</span>
                 ) : (
                   <a href={task.evidenceUrl} target="_blank" rel="noreferrer">{task.evidenceUrl}</a>
                 )}
@@ -150,8 +156,8 @@ export function TaskDetail({
 
         <section className="detail-section">
           <div className="section-header">
-            <h3>Checklist</h3>
-            <span className="muted">{progress.done}/{progress.total} done</span>
+            <h3>{t('detail.checklist')}</h3>
+            <span className="muted">{t('detail.doneCount', { done: number(progress.done), total: number(progress.total) })}</span>
           </div>
           {progress.total > 0 && (
             <div className="progress-track progress-track-large">
@@ -165,7 +171,7 @@ export function TaskDetail({
                   type="checkbox"
                   checked={item.done}
                   onChange={(e) => onToggleChecklist(item.id, e.target.checked)}
-                  aria-label={`Mark "${item.text}" as ${item.done ? 'not done' : 'done'}`}
+                  aria-label={t(item.done ? 'detail.markNotDone' : 'detail.markDone', { item: item.text })}
                 />
                 {editingItemId === item.id ? (
                   <input
@@ -182,7 +188,7 @@ export function TaskDetail({
                 ) : (
                   <span
                     className="checklist-text"
-                    title="Click to edit"
+                    title={t('detail.clickEdit')}
                     onClick={() => {
                       setEditingItemId(item.id);
                       setEditingText(item.text);
@@ -194,33 +200,33 @@ export function TaskDetail({
                 <button
                   type="button"
                   className="icon-btn icon-btn-small"
-                  aria-label={`Delete checklist item "${item.text}"`}
-                  title="Delete item"
+                  aria-label={t('detail.deleteItemAria', { item: item.text })}
+                  title={t('detail.deleteItem')}
                   onClick={() => onDeleteChecklist(item.id)}
                 >
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
                 </button>
               </li>
             ))}
-            {task.checklist.length === 0 && <li className="muted checklist-empty">No items yet.</li>}
+            {task.checklist.length === 0 && <li className="muted checklist-empty">{t('detail.noItems')}</li>}
           </ul>
           <form className="checklist-add" onSubmit={submitNewItem}>
             <input
               className="input"
               value={newItem}
               onChange={(e) => setNewItem(e.target.value)}
-              placeholder="Add item…"
-              aria-label="New checklist item"
+              placeholder={t('detail.addItem')}
+              aria-label={t('detail.newItem')}
             />
-            <button type="submit" className="btn btn-secondary" disabled={!newItem.trim()}>Add</button>
+            <button type="submit" className="btn btn-secondary" disabled={!newItem.trim()}>{t('common.add')}</button>
           </form>
         </section>
       </div>
       <div className="modal-footer">
-        <button type="button" className="btn btn-danger-ghost" onClick={onDelete}>Delete task</button>
+        <button type="button" className="btn btn-danger-ghost" onClick={onDelete}>{t('detail.deleteTask')}</button>
         <span className="footer-spacer" />
-        <button type="button" className="btn btn-ghost" onClick={onClose}>Close</button>
-        <button type="button" className="btn btn-primary" onClick={onEdit}>Edit task</button>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.close')}</button>
+        <button type="button" className="btn btn-primary" onClick={onEdit}>{t('detail.editTask')}</button>
       </div>
     </Modal>
   );

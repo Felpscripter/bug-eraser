@@ -24,6 +24,10 @@ Built by a QA engineer, from a QA point of view.
   every system under test, managed in Settings alongside the board
   columns.
 - **Search and filters** by text, system and priority.
+- **Light and dark themes** — a discreet toggle in the top-right corner.
+- **12 interface languages** — English, Portuguese, Spanish, French,
+  German, Italian, Russian, Hindi, Arabic (with RTL), Simplified Chinese,
+  Japanese and Korean, next to the theme toggle.
 - **Demo data included** — the board never opens empty.
 
 ## Quick start

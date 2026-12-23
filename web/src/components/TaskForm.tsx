@@ -5,6 +5,8 @@ import { Modal } from './Modal';
 import type { TaskEditor } from '../lib/editorState';
 import { orNull } from '../lib/formUtils';
 import { PRIORITIES, TASK_TYPES, TEST_TYPES } from '../lib/types';
+import { useI18n } from '../lib/i18n';
+import type { MessageKey } from '../lib/i18n';
 import type { BoardColumn, Priority, Severity, SystemItem, Task, TaskInput, TaskStatus } from '../lib/types';
 
 export function TaskForm({
@@ -22,6 +24,7 @@ export function TaskForm({
   onSave: (input: TaskInput) => void;
   saving: boolean;
 }) {
+  const { t, columnName } = useI18n();
   const existing = editor.mode === 'edit' ? editor.task : null;
   const [title, setTitle] = useState(existing?.title ?? '');
   const [taskType, setTaskType] = useState<Task['taskType']>(existing?.taskType ?? 'feature');
@@ -64,80 +67,80 @@ export function TaskForm({
   };
 
   return (
-    <Modal title={existing ? 'Edit task' : 'New task'} onClose={onClose} wide>
+    <Modal title={existing ? t('detail.editTask') : t('board.newTask')} onClose={onClose} wide>
       <form onSubmit={submit}>
         <div className="modal-body form-grid">
-          <FormField label="Title *" span>
-            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What needs to be tested?" required autoFocus />
+          <FormField label={t('form.titleRequired')} span>
+            <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t('form.titlePlaceholder')} required autoFocus />
           </FormField>
-          <FormField label="Task type">
+          <FormField label={t('form.taskType')}>
             <select className="input" value={taskType} onChange={(e) => setTaskType(e.target.value as Task['taskType'])}>
-              {TASK_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {TASK_TYPES.map((o) => <option key={o.value} value={o.value}>{t(`taskType.${o.value}` as MessageKey)}</option>)}
             </select>
           </FormField>
-          <FormField label="Test type">
+          <FormField label={t('form.testType')}>
             <select className="input" value={testType} onChange={(e) => setTestType(e.target.value as Task['testType'])}>
-              {TEST_TYPES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {TEST_TYPES.map((o) => <option key={o.value} value={o.value}>{t(`testType.${o.value}` as MessageKey)}</option>)}
             </select>
           </FormField>
-          <FormField label="System">
+          <FormField label={t('detail.system')}>
             <select className="input" value={systemId} onChange={(e) => setSystemId(e.target.value)}>
-              <option value="">No system</option>
+              <option value="">{t('form.noSystem')}</option>
               {systems.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </FormField>
-          <FormField label="Priority">
+          <FormField label={t('form.priority')}>
             <select className="input" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
-              {PRIORITIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {PRIORITIES.map((o) => <option key={o.value} value={o.value}>{t(`priority.${o.value}` as MessageKey)}</option>)}
             </select>
           </FormField>
-          <FormField label="Status">
+          <FormField label={t('form.status')}>
             <select className="input" value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
-              {columns.map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}
+              {columns.map((column) => <option key={column.id} value={column.id}>{columnName(column)}</option>)}
             </select>
           </FormField>
-          <FormField label="Due date">
+          <FormField label={t('detail.dueDate')}>
             <input className="input" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </FormField>
-          <FormField label="External link" span>
+          <FormField label={t('detail.externalLink')} span>
             <input className="input" type="url" value={externalLink} onChange={(e) => setExternalLink(e.target.value)} placeholder="https://…" />
           </FormField>
-          <FormField label="Description" span>
-            <textarea className="input textarea" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Context, scope, acceptance criteria…" />
+          <FormField label={t('detail.description')} span>
+            <textarea className="input textarea" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder={t('form.descriptionPlaceholder')} />
           </FormField>
 
           {isBug && (
             <>
-              <div className="form-section-title field-span">Bug details</div>
-              <FormField label="Severity">
+              <div className="form-section-title field-span">{t('form.bugDetails')}</div>
+              <FormField label={t('form.severity')}>
                 <select className="input" value={severity} onChange={(e) => setSeverity(e.target.value)}>
-                  <option value="">Not set</option>
-                  {PRIORITIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  <option value="">{t('form.notSet')}</option>
+                  {PRIORITIES.map((o) => <option key={o.value} value={o.value}>{t(`priority.${o.value}` as MessageKey)}</option>)}
                 </select>
               </FormField>
-              <FormField label="Assigned dev">
-                <input className="input" value={assigneeDev} onChange={(e) => setAssigneeDev(e.target.value)} placeholder="Who will fix it?" />
+              <FormField label={t('detail.assignedDev')}>
+                <input className="input" value={assigneeDev} onChange={(e) => setAssigneeDev(e.target.value)} placeholder={t('form.assignedPlaceholder')} />
               </FormField>
-              <FormField label="Steps to reproduce" span>
+              <FormField label={t('detail.steps')} span>
                 <textarea className="input textarea" value={stepsToReproduce} onChange={(e) => setStepsToReproduce(e.target.value)} rows={4} placeholder={'1. …\n2. …\n3. …'} />
               </FormField>
-              <FormField label="Expected result" span>
+              <FormField label={t('detail.expected')} span>
                 <textarea className="input textarea" value={expectedResult} onChange={(e) => setExpectedResult(e.target.value)} rows={2} />
               </FormField>
-              <FormField label="Actual result" span>
+              <FormField label={t('detail.actual')} span>
                 <textarea className="input textarea" value={actualResult} onChange={(e) => setActualResult(e.target.value)} rows={2} />
               </FormField>
-              <FormField label="Evidence URL" span>
-                <input className="input" type="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} placeholder="Screenshot, video or log link" />
+              <FormField label={t('form.evidenceUrl')} span>
+                <input className="input" type="url" value={evidenceUrl} onChange={(e) => setEvidenceUrl(e.target.value)} placeholder={t('form.evidencePlaceholder')} />
               </FormField>
             </>
           )}
         </div>
         <div className="modal-footer">
           <span className="footer-spacer" />
-          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.cancel')}</button>
           <button type="submit" className="btn btn-primary" disabled={!title.trim() || saving}>
-            {saving ? 'Saving…' : existing ? 'Save changes' : 'Create task'}
+            {saving ? t('common.saving') : existing ? t('common.saveChanges') : t('form.createTask')}
           </button>
         </div>
       </form>

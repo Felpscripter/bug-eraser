@@ -4,10 +4,10 @@ export function uid(prefix: string): Id {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function formatDue(dueDate: string): string {
+export function formatDue(dueDate: string, locale = 'en-US'): string {
   const [y, m, d] = dueDate.slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return dueDate;
-  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 export function isOverdue(task: Task): boolean {
