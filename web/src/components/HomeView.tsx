@@ -9,11 +9,6 @@ export function HomeView({
   onGoSettings: () => void;
 }) {
   const { t } = useI18n();
-  const features = [
-    { title: t('home.featureBugsTitle'), text: t('home.featureBugsText') },
-    { title: t('home.featureChecklistTitle'), text: t('home.featureChecklistText') },
-    { title: t('home.featureSystemsTitle'), text: t('home.featureSystemsText') },
-  ];
 
   return (
     <section className="home">
@@ -29,14 +24,6 @@ export function HomeView({
         <button type="button" className="btn btn-ghost home-cta" onClick={onGoSettings}>
           {t('home.ctaSettings')}
         </button>
-      </div>
-      <div className="home-features">
-        {features.map((feature) => (
-          <article key={feature.title} className="home-feature">
-            <h3>{feature.title}</h3>
-            <p>{feature.text}</p>
-          </article>
-        ))}
       </div>
     </section>
   );
