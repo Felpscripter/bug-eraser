@@ -109,3 +109,17 @@
   opacity: 0.35;
   cursor: default;
 }
+
+.settings-section + .settings-section {
+  margin-top: 36px;
+}
+
+.settings-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-section-head .btn-create {
+  margin-left: auto;
+}

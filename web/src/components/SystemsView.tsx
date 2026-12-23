@@ -2,7 +2,7 @@ import { CreateButton } from './CreateButton';
 import type { SystemItem, Task } from '../lib/types';
 import { isPlaceholderUrl } from '../lib/url';
 
-export function SystemsView({
+export function SystemsSection({
   systems,
   tasks,
   onNewSystem,
@@ -16,14 +16,16 @@ export function SystemsView({
   onDeleteSystem: (system: SystemItem) => void;
 }) {
   return (
-    <>
-      <div className="systems-header">
-        <h2 className="page-title">Systems</h2>
+    <section className="settings-section" aria-label="Systems">
+      <div className="settings-section-head">
+        <h3>Systems</h3>
         <span className="toolbar-count">{systems.length}</span>
-      </div>
-      <div className="toolbar-filters systems-toolbar">
         <CreateButton label="New system" onClick={onNewSystem} />
       </div>
+      <p className="settings-hint">
+        The systems you test, with dev, staging and production links.
+        Sample links stay inert until you set the real URLs.
+      </p>
       {systems.length === 0 ? (
         <div className="empty-state">
           <h2>No systems yet</h2>
@@ -74,6 +76,6 @@ export function SystemsView({
           })}
         </div>
       )}
-    </>
+    </section>
   );
 }

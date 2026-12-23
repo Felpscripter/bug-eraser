@@ -1,23 +1,32 @@
 import { useState } from 'react';
 import { ColumnForm } from './ColumnForm';
+import { SystemsSection } from './SystemsView';
 import { CreateButton } from './CreateButton';
 import { COLUMN_COLORS, columnColorHex } from '../lib/types';
-import type { BoardColumn, ColumnInput, ColumnPatch, Task } from '../lib/types';
+import type { BoardColumn, ColumnInput, ColumnPatch, SystemItem, Task } from '../lib/types';
 
 export function SettingsView({
   columns,
+  systems,
   tasks,
   saving,
   onCreateColumn,
   onUpdateColumn,
   onDeleteColumn,
+  onNewSystem,
+  onEditSystem,
+  onDeleteSystem,
 }: {
   columns: BoardColumn[];
+  systems: SystemItem[];
   tasks: Task[];
   saving: boolean;
   onCreateColumn: (input: ColumnInput) => void;
   onUpdateColumn: (column: BoardColumn, patch: ColumnPatch) => void;
   onDeleteColumn: (column: BoardColumn) => void;
+  onNewSystem: () => void;
+  onEditSystem: (system: SystemItem) => void;
+  onDeleteSystem: (system: SystemItem) => void;
 }) {
   const [creating, setCreating] = useState(false);
 
@@ -26,12 +35,11 @@ export function SettingsView({
       <div className="systems-header">
         <h2 className="page-title">Settings</h2>
       </div>
-      <div className="toolbar-filters systems-toolbar">
-        <CreateButton label="New column" onClick={() => setCreating(true)} />
-      </div>
-
       <section className="settings-section" aria-label="Board columns">
-        <h3>Board columns</h3>
+        <div className="settings-section-head">
+          <h3>Board columns</h3>
+          <CreateButton label="New column" onClick={() => setCreating(true)} />
+        </div>
         <p className="settings-hint">
           Add, rename, recolor, reorder or remove the stages of your board.
           Deleting a column moves its tasks to the first column.
@@ -126,6 +134,14 @@ export function SettingsView({
           })}
         </div>
       </section>
+
+      <SystemsSection
+        systems={systems}
+        tasks={tasks}
+        onNewSystem={onNewSystem}
+        onEditSystem={onEditSystem}
+        onDeleteSystem={onDeleteSystem}
+      />
 
       {creating && (
         <ColumnForm

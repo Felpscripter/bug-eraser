@@ -21,7 +21,8 @@ Built by a QA engineer, from a QA point of view.
 - **Complete bug reports** — steps, expected vs. actual, severity and
   evidence, with a ready-to-paste Markdown copy for the developer.
 - **Systems and environments** — dev, staging and production links for
-  every system under test.
+  every system under test, managed in Settings alongside the board
+  columns.
 - **Search and filters** by text, system and priority.
 - **Demo data included** — the board never opens empty.
 

@@ -5,7 +5,6 @@ import { Header } from './components/Header';
 import { SettingsView } from './components/SettingsView';
 import type { View } from './components/Header';
 import { SystemForm } from './components/SystemForm';
-import { SystemsView } from './components/SystemsView';
 import { TaskDetail } from './components/TaskDetail';
 import { TaskForm } from './components/TaskForm';
 import { Toolbar } from './components/Toolbar';
@@ -505,22 +504,18 @@ export default function App() {
               />
             )}
           </>
-        ) : view === 'systems' ? (
-          <SystemsView
-            systems={systems}
-            tasks={tasks}
-            onNewSystem={() => setSystemEditor({ mode: 'new' })}
-            onEditSystem={(system) => setSystemEditor({ mode: 'edit', system })}
-            onDeleteSystem={askDeleteSystem}
-          />
         ) : (
           <SettingsView
             columns={columns}
+            systems={systems}
             tasks={tasks}
             saving={saving}
             onCreateColumn={(input) => void createColumn(input)}
             onUpdateColumn={(column, patch) => void updateColumn(column, patch)}
             onDeleteColumn={askDeleteColumn}
+            onNewSystem={() => setSystemEditor({ mode: 'new' })}
+            onEditSystem={(system) => setSystemEditor({ mode: 'edit', system })}
+            onDeleteSystem={askDeleteSystem}
           />
         )}
       </main>
