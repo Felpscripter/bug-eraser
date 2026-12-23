@@ -15,11 +15,39 @@
   --danger: #ff453a;
   --radius: 14px;
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --column-bg: #141518;
+  --surface-hover: #363638;
+  --danger-soft: #331714;
+  --overlay: rgba(0, 0, 0, 0.72);
+  --scrollbar: #3a3a3c;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --sidebar: #ececf1;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+  --ink: #1c1c1e;
+  --muted: #636366;
+  --faint: #aeaeb2;
+  --border: #d9d9de;
+  --border-strong: #c7c7cc;
+  --accent: #5e6ad2;
+  --accent-hover: #4f5cc4;
+  --danger: #ff3b30;
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.18);
+  --column-bg: #ececf1;
+  --surface-hover: #dedee3;
+  --danger-soft: #ffe9e7;
+  --overlay: rgba(0, 0, 0, 0.35);
+  --scrollbar: #c7c7cc;
 }
 
 * {
   box-sizing: border-box;
-  scrollbar-color: #3a3a3c transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 html,

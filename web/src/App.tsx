@@ -7,6 +7,8 @@ import type { View } from './components/Header';
 import { SystemForm } from './components/SystemForm';
 import { TaskDetail } from './components/TaskDetail';
 import { TaskForm } from './components/TaskForm';
+import { ThemeToggle } from './components/ThemeToggle';
+import type { Theme } from './components/ThemeToggle';
 import { Toolbar } from './components/Toolbar';
 import { api } from './lib/api';
 import { demoColumns, demoSystems, demoTasks } from './lib/demo';
@@ -51,6 +53,17 @@ export default function App() {
     () => window.localStorage.getItem('bug-eraser-sidebar') === 'hidden',
   );
   const [sidebarClosing, setSidebarClosing] = useState(false);
+  const [theme, setTheme] = useState<Theme>(() =>
+    window.localStorage.getItem('bug-eraser-theme') === 'light' ? 'light' : 'dark',
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem('bug-eraser-theme', theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'light' ? '#f5f5f7' : '#0b0c0e');
+  }, [theme]);
   const hideSidebar = () => {
     if (sidebarClosing) return;
     setSidebarClosing(true);
@@ -459,6 +472,10 @@ export default function App() {
           <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6 2.5v11" /></svg>
         </button>
       )}
+      <ThemeToggle
+        theme={theme}
+        onToggle={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+      />
 
       <main className="main">
         {loading ? (

@@ -215,3 +215,20 @@ select.input {
     transition-duration: 0.01ms !important;
   }
 }
+
+body,
+.sidebar,
+.column,
+.card,
+.modal,
+.input,
+.search-box,
+.settings-list,
+.systems-list,
+.system-row,
+.settings-row,
+.demo-note,
+.theme-toggle,
+.sidebar-show-btn {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
