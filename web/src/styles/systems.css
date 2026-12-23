@@ -74,7 +74,7 @@ a.env-link:hover {
 .system-actions {
   display: flex;
   gap: 4px;
-  opacity: 0;
+  opacity: 0.85;
   transition: opacity 0.15s ease;
 }
 
