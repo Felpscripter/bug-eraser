@@ -4,6 +4,7 @@ import { Modal } from './Modal';
 import { bugReportMarkdown, copyText } from '../lib/bugReport';
 import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
 import { columnLabel } from '../lib/columns';
+import { isPlaceholderUrl } from '../lib/url';
 import { PRIORITIES, TASK_TYPES, TEST_TYPES, labelOf } from '../lib/types';
 import type { BoardColumn, Id, Task } from '../lib/types';
 
@@ -90,8 +91,10 @@ export function TaskDetail({
           </DetailField>
           {isBug && <DetailField label="Assigned dev">{task.assigneeDev ?? '—'}</DetailField>}
           <DetailField label="External link">
-            {task.externalLink ? (
+            {task.externalLink && !isPlaceholderUrl(task.externalLink) ? (
               <a href={task.externalLink} target="_blank" rel="noreferrer">Open link</a>
+            ) : task.externalLink ? (
+              <span title="Sample link — edit the task to set the real URL">Open link</span>
             ) : '—'}
           </DetailField>
         </div>
@@ -134,7 +137,12 @@ export function TaskDetail({
             )}
             {task.evidenceUrl && (
               <p className="detail-text">
-                Evidence: <a href={task.evidenceUrl} target="_blank" rel="noreferrer">{task.evidenceUrl}</a>
+                Evidence:{' '}
+                {isPlaceholderUrl(task.evidenceUrl) ? (
+                  <span title="Sample link — edit the task to set the real URL">{task.evidenceUrl}</span>
+                ) : (
+                  <a href={task.evidenceUrl} target="_blank" rel="noreferrer">{task.evidenceUrl}</a>
+                )}
               </p>
             )}
           </section>

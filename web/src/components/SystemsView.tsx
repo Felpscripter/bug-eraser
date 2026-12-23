@@ -1,5 +1,6 @@
 import { CreateButton } from './CreateButton';
 import type { SystemItem, Task } from '../lib/types';
+import { isPlaceholderUrl } from '../lib/url';
 
 export function SystemsView({
   systems,
@@ -45,12 +46,16 @@ export function SystemsView({
                 </div>
                 <div className="env-links">
                   {envs.map(([label, url]) =>
-                    url ? (
+                    url && !isPlaceholderUrl(url) ? (
                       <a key={label} href={url} target="_blank" rel="noreferrer" className="env-link" title={url}>
                         {label}
                       </a>
                     ) : (
-                      <span key={label} className="env-link env-link-off" title={`${label} not set`}>
+                      <span
+                        key={label}
+                        className={`env-link${url ? '' : ' env-link-off'}`}
+                        title={url ? `Sample ${label} link — edit the system to set the real URL` : `${label} not set`}
+                      >
                         {label}
                       </span>
                     ),
