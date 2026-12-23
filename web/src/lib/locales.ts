@@ -191,10 +191,6 @@ export const en = {
   "color.red": "Red",
   "color.orange": "Orange",
   "color.pink": "Pink",
-  "column.todo": "To do",
-  "column.in_progress": "In progress",
-  "column.in_review": "In review",
-  "column.done": "Done",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -376,10 +372,6 @@ export const ptBR: Messages = {
   "color.red": "Vermelho",
   "color.orange": "Laranja",
   "color.pink": "Rosa",
-  "column.todo": "A fazer",
-  "column.in_progress": "Em andamento",
-  "column.in_review": "Em revisão",
-  "column.done": "Concluído",
 };
 
 export const es: Messages = {
@@ -558,10 +550,6 @@ export const es: Messages = {
   "color.red": "Rojo",
   "color.orange": "Naranja",
   "color.pink": "Rosa",
-  "column.todo": "Por hacer",
-  "column.in_progress": "En curso",
-  "column.in_review": "En revisión",
-  "column.done": "Hecho",
 };
 
 export const fr: Messages = {
@@ -740,10 +728,6 @@ export const fr: Messages = {
   "color.red": "Rouge",
   "color.orange": "Orange",
   "color.pink": "Rose",
-  "column.todo": "À faire",
-  "column.in_progress": "En cours",
-  "column.in_review": "En revue",
-  "column.done": "Terminé",
 };
 
 export const de: Messages = {
@@ -922,10 +906,6 @@ export const de: Messages = {
   "color.red": "Rot",
   "color.orange": "Orange",
   "color.pink": "Rosa",
-  "column.todo": "Zu erledigen",
-  "column.in_progress": "In Bearbeitung",
-  "column.in_review": "In Prüfung",
-  "column.done": "Erledigt",
 };
 
 export const it: Messages = {
@@ -1104,10 +1084,6 @@ export const it: Messages = {
   "color.red": "Rosso",
   "color.orange": "Arancione",
   "color.pink": "Rosa",
-  "column.todo": "Da fare",
-  "column.in_progress": "In corso",
-  "column.in_review": "In revisione",
-  "column.done": "Completato",
 };
 
 export const ru: Messages = {
@@ -1286,10 +1262,6 @@ export const ru: Messages = {
   "color.red": "Красный",
   "color.orange": "Оранжевый",
   "color.pink": "Розовый",
-  "column.todo": "К выполнению",
-  "column.in_progress": "В работе",
-  "column.in_review": "На проверке",
-  "column.done": "Готово",
 };
 
 export const hi: Messages = {
@@ -1468,10 +1440,6 @@ export const hi: Messages = {
   "color.red": "लाल",
   "color.orange": "नारंगी",
   "color.pink": "गुलाबी",
-  "column.todo": "करने के लिए",
-  "column.in_progress": "प्रगति पर",
-  "column.in_review": "समीक्षा में",
-  "column.done": "पूरा हुआ",
 };
 
 export const ar: Messages = {
@@ -1650,10 +1618,6 @@ export const ar: Messages = {
   "color.red": "أحمر",
   "color.orange": "برتقالي",
   "color.pink": "وردي",
-  "column.todo": "للقيام به",
-  "column.in_progress": "قيد التنفيذ",
-  "column.in_review": "قيد المراجعة",
-  "column.done": "تم",
 };
 
 export const zhCN: Messages = {
@@ -1832,10 +1796,6 @@ export const zhCN: Messages = {
   "color.red": "红色",
   "color.orange": "橙色",
   "color.pink": "粉色",
-  "column.todo": "待办",
-  "column.in_progress": "进行中",
-  "column.in_review": "审核中",
-  "column.done": "已完成",
 };
 
 export const ja: Messages = {
@@ -2014,10 +1974,6 @@ export const ja: Messages = {
   "color.red": "レッド",
   "color.orange": "オレンジ",
   "color.pink": "ピンク",
-  "column.todo": "未着手",
-  "column.in_progress": "進行中",
-  "column.in_review": "レビュー中",
-  "column.done": "完了",
 };
 
 export const ko: Messages = {
@@ -2196,10 +2152,6 @@ export const ko: Messages = {
   "color.red": "빨간색",
   "color.orange": "주황색",
   "color.pink": "분홍색",
-  "column.todo": "할 일",
-  "column.in_progress": "진행 중",
-  "column.in_review": "검토 중",
-  "column.done": "완료",
 };
 
 export const LOCALES: Record<Language, Messages> = {

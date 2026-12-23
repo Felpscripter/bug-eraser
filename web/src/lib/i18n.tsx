@@ -18,13 +18,6 @@ interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-const DEFAULT_COLUMN_NAMES: Record<string, { name: string; key: MessageKey }> = {
-  todo: { name: 'To do', key: 'column.todo' },
-  in_progress: { name: 'In progress', key: 'column.in_progress' },
-  in_review: { name: 'In review', key: 'column.in_review' },
-  done: { name: 'Done', key: 'column.done' },
-};
-
 function initialLanguage(): Language {
   const saved = window.localStorage.getItem('bug-eraser-language');
   return LANGUAGES.some((entry) => entry.value === saved) ? (saved as Language) : 'en';
@@ -74,13 +67,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     [language, t],
   );
 
-  const columnName = useCallback(
-    (column: BoardColumn) => {
-      const fallback = DEFAULT_COLUMN_NAMES[column.id];
-      return fallback && column.name === fallback.name ? t(fallback.key) : column.name;
-    },
-    [t],
-  );
+  const columnName = useCallback((column: BoardColumn) => column.name, []);
 
   const value = useMemo(
     () => ({ language, setLanguage, t, taskCount, columnName }),
