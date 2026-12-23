@@ -4,6 +4,8 @@ export type TaskType = 'feature' | 'bug' | 'retest' | 'release';
 export type TestType = 'functional' | 'exploratory' | 'smoke' | 'regression' | 'api' | 'mobile';
 export type Priority = 'low' | 'medium' | 'high' | 'critical';
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
+export type Environment = 'dev' | 'staging' | 'production';
+export type Reproducibility = 'always' | 'sometimes' | 'once';
 export type TaskStatus = string;
 export type ColumnColor = 'gray' | 'yellow' | 'purple' | 'green' | 'blue' | 'red' | 'orange' | 'pink';
 
@@ -77,6 +79,10 @@ export interface Task {
   severity: Severity | null;
   evidenceUrl: string | null;
   assigneeDev: string | null;
+  environment: Environment | null;
+  reproducibility: Reproducibility | null;
+  buildVersion: string | null;
+  deviceInfo: string | null;
   checklist: ChecklistItem[];
 }
 
@@ -97,6 +103,18 @@ export const TEST_TYPES: { value: TestType; label: string }[] = [
   { value: 'regression', label: 'Regression' },
   { value: 'api', label: 'API' },
   { value: 'mobile', label: 'Mobile' },
+];
+
+export const ENVIRONMENTS: { value: Environment; label: string }[] = [
+  { value: 'dev', label: 'Dev' },
+  { value: 'staging', label: 'Staging' },
+  { value: 'production', label: 'Production' },
+];
+
+export const REPRODUCIBILITIES: { value: Reproducibility; label: string }[] = [
+  { value: 'always', label: 'Always' },
+  { value: 'sometimes', label: 'Sometimes' },
+  { value: 'once', label: 'Once' },
 ];
 
 export const PRIORITIES: { value: Priority; label: string }[] = [

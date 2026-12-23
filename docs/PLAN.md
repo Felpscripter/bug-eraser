@@ -29,8 +29,11 @@ regression, API/integration, mobile/compatibility), system,
 priority, description of how to test, one checklist, and optional
 external link and due date.
 
-Bug cards add: steps to reproduce, expected vs. actual result,
-severity, evidence link and the developer who owns the fix.
+Bug cards use a dedicated bug report questionnaire instead of the
+generic task form: environment, severity, steps to reproduce,
+expected vs. actual result, frequency, evidence link, version/build,
+device/browser and the developer who owns the fix. Other task types
+keep the generic form.
 
 Reference example: the task "add a filter to the listing screen"
 has a checklist covering the CRUD around the listing (regression),

@@ -72,7 +72,10 @@ export function TaskDetail({
 
   const column = columns.find((entry) => entry.id === task.status);
   const hasDetails = Boolean(
-    systemName || task.dueDate || task.externalLink || (isBug && task.assigneeDev),
+    systemName ||
+      task.dueDate ||
+      task.externalLink ||
+      (isBug && (task.assigneeDev || task.buildVersion || task.deviceInfo)),
   );
 
   return (
@@ -97,10 +100,22 @@ export function TaskDetail({
               {t('detail.severitySuffix', { severity: t(`priority.${task.severity}` as MessageKey) })}
             </span>
           )}
+          {isBug && task.environment && (
+            <span className="detail-chip">{t(`env.${task.environment}` as MessageKey)}</span>
+          )}
+          {isBug && task.reproducibility && (
+            <span className="detail-chip">
+              {t(`reproducibility.${task.reproducibility}` as MessageKey)}
+            </span>
+          )}
           <span className="detail-meta">
             {t(`taskType.${task.taskType}` as MessageKey)}
-            {' · '}
-            {t(`testType.${task.testType}` as MessageKey)}
+            {!isBug && (
+              <>
+                {' · '}
+                {t(`testType.${task.testType}` as MessageKey)}
+              </>
+            )}
           </span>
         </div>
 
@@ -117,6 +132,12 @@ export function TaskDetail({
             )}
             {isBug && task.assigneeDev && (
               <DetailRow label={t('detail.assignedDev')}>{task.assigneeDev}</DetailRow>
+            )}
+            {isBug && task.buildVersion && (
+              <DetailRow label={t('form.buildVersion')}>{task.buildVersion}</DetailRow>
+            )}
+            {isBug && task.deviceInfo && (
+              <DetailRow label={t('form.deviceInfo')}>{task.deviceInfo}</DetailRow>
             )}
             {task.externalLink && (
               <DetailRow label={t('detail.externalLink')}>

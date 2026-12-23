@@ -21,6 +21,10 @@ function task(partial: Partial<Task> & Pick<Task, 'id' | 'title'>): Task {
     severity: null,
     evidenceUrl: null,
     assigneeDev: null,
+    environment: null,
+    reproducibility: null,
+    buildVersion: null,
+    deviceInfo: null,
     checklist: [],
     ...partial,
   };
@@ -91,6 +95,10 @@ export function demoTasks(): Task[] {
       severity: 'high',
       evidenceUrl: 'https://example.com/evidence/checkout-total',
       assigneeDev: 'Alex (frontend)',
+      environment: 'staging',
+      reproducibility: 'always',
+      buildVersion: 'v2.4.1 (build 1842)',
+      deviceInfo: 'Chrome 131 on Windows 11',
       checklist: [
         item('demo-checkout-1', 'Reproduce on staging', true, 0),
         item('demo-checkout-2', 'Check with discount coupon applied', false, 1),

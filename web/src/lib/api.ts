@@ -75,6 +75,10 @@ export function normalizeTask(raw: Raw): Task {
     severity: (asString(raw.severity) as Task['severity']) || null,
     evidenceUrl: asString(raw.evidenceUrl),
     assigneeDev: asString(raw.assigneeDev),
+    environment: (asString(raw.environment) as Task['environment']) || null,
+    reproducibility: (asString(raw.reproducibility) as Task['reproducibility']) || null,
+    buildVersion: asString(raw.buildVersion),
+    deviceInfo: asString(raw.deviceInfo),
     checklist: checklistRaw
       .map((item, i) => normalizeChecklistItem(item, i))
       .sort((a, b) => a.position - b.position),

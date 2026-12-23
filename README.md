@@ -18,8 +18,10 @@ Built by a QA engineer, from a QA point of view.
   regression, API or mobile.
 - **Checklist inside each task** — one list per task, with progress
   (x/y) visible on the card.
-- **Complete bug reports** — steps, expected vs. actual, severity and
-  evidence, with a ready-to-paste Markdown copy for the developer.
+- **Complete bug reports** — choosing the bug type switches the form to
+  a practical bug report questionnaire: environment, severity, steps,
+  expected vs. actual, frequency, evidence, version/build and
+  device/browser, with a ready-to-paste Markdown copy for the developer.
 - **Systems and environments** — dev, staging and production links for
   every system under test, managed in Settings alongside the board
   columns.

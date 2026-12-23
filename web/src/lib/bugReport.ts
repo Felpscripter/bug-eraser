@@ -1,15 +1,18 @@
 import { columnLabel } from './columns';
-import { PRIORITIES, TEST_TYPES, labelOf } from './types';
+import { ENVIRONMENTS, PRIORITIES, REPRODUCIBILITIES, labelOf } from './types';
 import type { BoardColumn, Task } from './types';
 
 export function bugReportMarkdown(task: Task, systemName: string | null, columns: BoardColumn[] = []): string {
   const lines: string[] = [`## Bug: ${task.title}`, ''];
   const meta: [string, string | null][] = [
     ['System', systemName],
+    ['Environment', task.environment ? labelOf(ENVIRONMENTS, task.environment) : null],
     ['Severity', task.severity ? labelOf(PRIORITIES, task.severity) : null],
     ['Priority', labelOf(PRIORITIES, task.priority)],
     ['Status', columnLabel(columns, task.status)],
-    ['Test type', labelOf(TEST_TYPES, task.testType)],
+    ['Frequency', task.reproducibility ? labelOf(REPRODUCIBILITIES, task.reproducibility) : null],
+    ['Version / build', task.buildVersion],
+    ['Device / browser', task.deviceInfo],
     ['Assigned dev', task.assigneeDev],
     ['Evidence', task.evidenceUrl],
     ['External link', task.externalLink],
