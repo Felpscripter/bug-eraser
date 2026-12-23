@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" width="96" height="96" alt="Bug Eraser logo" />
+</p>
+
 # Bug Eraser
 
 A personal hub for QA work: tasks, test checklists, systems and
