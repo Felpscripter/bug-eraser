@@ -1,4 +1,4 @@
-import type { ChecklistItem, Id, SystemInput, SystemItem, Task, TaskInput } from './types';
+import type { BoardColumn, ChecklistItem, ColumnColor, ColumnInput, ColumnPatch, Id, SystemInput, SystemItem, Task, TaskInput } from './types';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || '/api';
 
@@ -25,6 +25,15 @@ function unwrapOne(payload: unknown): Raw | null {
   const obj = payload as Raw;
   if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data)) return obj.data as Raw;
   return obj;
+}
+
+export function normalizeColumn(raw: Raw, index = 0): BoardColumn {
+  return {
+    id: String(raw.id),
+    name: String(raw.name ?? 'Untitled column'),
+    color: (asString(raw.color) as ColumnColor) || 'gray',
+    position: typeof raw.position === 'number' ? raw.position : index,
+  };
 }
 
 export function normalizeSystem(raw: Raw): SystemItem {
@@ -93,6 +102,25 @@ async function request(path: string, init?: RequestInit, timeoutMs = 8000): Prom
 const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
 
 export const api = {
+  async listColumns(): Promise<BoardColumn[]> {
+    return unwrapList(await request('/columns', undefined, 3000)).map(normalizeColumn);
+  },
+  async createColumn(input: ColumnInput): Promise<BoardColumn | null> {
+    const raw = unwrapOne(await request('/columns', { method: 'POST', ...json(input) }));
+    return raw ? normalizeColumn(raw) : null;
+  },
+  async updateColumn(id: string, input: ColumnPatch): Promise<BoardColumn | null> {
+    const raw = unwrapOne(await request(`/columns/${id}`, { method: 'PATCH', ...json(input) }));
+    return raw ? normalizeColumn(raw) : null;
+  },
+  async deleteColumn(id: string): Promise<{ deleted: boolean; movedTasks: number; movedTo: string | null }> {
+    const raw = unwrapOne(await request(`/columns/${id}`, { method: 'DELETE' }));
+    return {
+      deleted: Boolean(raw?.deleted),
+      movedTasks: typeof raw?.movedTasks === 'number' ? raw.movedTasks : 0,
+      movedTo: asString(raw?.movedTo),
+    };
+  },
   async listSystems(): Promise<SystemItem[]> {
     return unwrapList(await request('/systems', undefined, 3000)).map(normalizeSystem);
   },

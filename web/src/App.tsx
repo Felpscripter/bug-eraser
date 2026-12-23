@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from './components/Board';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Header } from './components/Header';
+import { SettingsView } from './components/SettingsView';
 import type { View } from './components/Header';
 import { SystemForm } from './components/SystemForm';
 import { SystemsView } from './components/SystemsView';
@@ -9,16 +10,33 @@ import { TaskDetail } from './components/TaskDetail';
 import { TaskForm } from './components/TaskForm';
 import { Toolbar } from './components/Toolbar';
 import { api } from './lib/api';
-import { demoSystems, demoTasks } from './lib/demo';
+import { demoColumns, demoSystems, demoTasks } from './lib/demo';
 import type { ConfirmState, SystemEditor, TaskEditor } from './lib/editorState';
 import { uid } from './lib/taskUtils';
-import { STATUSES } from './lib/types';
-import type { Id, SystemInput, SystemItem, Task, TaskInput, TaskStatus } from './lib/types';
+import {
+  ensureTaskColumns,
+  insertColumn,
+  moveColumn,
+  orderColumns,
+  uniqueColumnId,
+} from './lib/columns';
+import type {
+  BoardColumn,
+  ColumnInput,
+  ColumnPatch,
+  Id,
+  SystemInput,
+  SystemItem,
+  Task,
+  TaskInput,
+  TaskStatus,
+} from './lib/types';
 
 export default function App() {
   const [view, setView] = useState<View>('board');
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
+  const [columns, setColumns] = useState<BoardColumn[]>([]);
   const [systems, setSystems] = useState<SystemItem[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [search, setSearch] = useState('');
@@ -54,8 +72,13 @@ export default function App() {
     let cancelled = false;
     (async () => {
       try {
-        const [loadedSystems, loadedTasks] = await Promise.all([api.listSystems(), api.listTasks()]);
+        const [loadedColumns, loadedSystems, loadedTasks] = await Promise.all([
+          api.listColumns(),
+          api.listSystems(),
+          api.listTasks(),
+        ]);
         if (cancelled) return;
+        setColumns(ensureTaskColumns(loadedColumns, loadedTasks));
         setSystems(loadedSystems);
         setTasks(loadedTasks);
         setDemoMode(false);
@@ -63,12 +86,22 @@ export default function App() {
         if (cancelled) return;
         try {
           const saved = window.localStorage.getItem('bug-eraser-demo');
-          const parsed = saved ? (JSON.parse(saved) as { systems?: SystemItem[]; tasks?: Task[] }) : null;
+          const parsed = saved
+            ? (JSON.parse(saved) as { columns?: BoardColumn[]; systems?: SystemItem[]; tasks?: Task[] })
+            : null;
+          const demoTaskList = Array.isArray(parsed?.tasks) ? parsed.tasks : demoTasks();
+          const demoColumnList =
+            Array.isArray(parsed?.columns) && parsed.columns.length > 0
+              ? parsed.columns
+              : demoColumns();
+          setColumns(ensureTaskColumns(demoColumnList, demoTaskList));
           setSystems(Array.isArray(parsed?.systems) ? parsed.systems : demoSystems());
-          setTasks(Array.isArray(parsed?.tasks) ? parsed.tasks : demoTasks());
+          setTasks(demoTaskList);
         } catch {
+          const demoTaskList = demoTasks();
+          setColumns(ensureTaskColumns(demoColumns(), demoTaskList));
           setSystems(demoSystems());
-          setTasks(demoTasks());
+          setTasks(demoTaskList);
         }
         setDemoMode(true);
       } finally {
@@ -87,11 +120,11 @@ export default function App() {
   useEffect(() => {
     if (!demoMode || loading) return;
     try {
-      window.localStorage.setItem('bug-eraser-demo', JSON.stringify({ systems, tasks }));
+      window.localStorage.setItem('bug-eraser-demo', JSON.stringify({ columns, systems, tasks }));
     } catch {
       return;
     }
-  }, [demoMode, loading, systems, tasks]);
+  }, [demoMode, loading, columns, systems, tasks]);
 
   const systemName = (systemId: Id | null): string | null =>
     systemId ? (systems.find((s) => s.id === systemId)?.name ?? null) : null;
@@ -131,9 +164,9 @@ export default function App() {
   };
 
   const moveTaskBy = (task: Task, direction: -1 | 1) => {
-    const index = STATUSES.findIndex((s) => s.value === task.status);
-    const next = STATUSES[index + direction];
-    if (next) void moveTask(task, next.value);
+    const index = columns.findIndex((column) => column.id === task.status);
+    const next = columns[index + direction];
+    if (next) void moveTask(task, next.id);
   };
 
   const saveTask = async (input: TaskInput) => {
@@ -304,6 +337,102 @@ export default function App() {
     });
   };
 
+  const createColumn = async (input: ColumnInput) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      if (demoMode) {
+        const column: BoardColumn = {
+          id: uniqueColumnId(input.name, new Set(columns.map((entry) => entry.id))),
+          name: input.name,
+          color: input.color ?? 'gray',
+          position: columns.length,
+        };
+        setColumns((prev) => insertColumn(prev, column, input.position));
+      } else {
+        const created = await api.createColumn(input);
+        if (created) {
+          setColumns((prev) => insertColumn(prev, created, created.position));
+        } else {
+          setColumns(orderColumns(await api.listColumns()));
+        }
+      }
+      notify('Column created.');
+    } catch {
+      notify('Could not create the column — the API did not respond.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updateColumn = async (column: BoardColumn, patch: ColumnPatch) => {
+    const previous = columns;
+    setColumns((prev) => {
+      let next = prev.map((entry) =>
+        entry.id === column.id
+          ? {
+              ...entry,
+              ...(patch.name !== undefined ? { name: patch.name } : {}),
+              ...(patch.color !== undefined ? { color: patch.color } : {}),
+            }
+          : entry,
+      );
+      if (patch.position !== undefined) {
+        next = moveColumn(next, column.id, patch.position);
+      }
+      return orderColumns(next);
+    });
+    if (demoMode) return;
+    try {
+      await api.updateColumn(column.id, patch);
+    } catch {
+      setColumns(previous);
+      notify('Could not update the column — the API did not respond.');
+    }
+  };
+
+  const askDeleteColumn = (column: BoardColumn) => {
+    if (columns.length <= 1) return;
+    const remaining = columns.filter((entry) => entry.id !== column.id);
+    const movedTo = remaining[0];
+    const linked = tasks.filter((task) => task.status === column.id).length;
+    setConfirm({
+      title: 'Delete column?',
+      message:
+        linked > 0
+          ? `"${column.name}" will be deleted. Its ${linked} task${linked === 1 ? '' : 's'} will move to "${movedTo.name}".`
+          : `"${column.name}" will be permanently deleted.`,
+      actionLabel: 'Delete column',
+      onConfirm: () => {
+        setConfirm(null);
+        void (async () => {
+          try {
+            let movedTasks = linked;
+            let targetId = movedTo.id;
+            if (!demoMode) {
+              const result = await api.deleteColumn(column.id);
+              movedTasks = result.movedTasks;
+              targetId = result.movedTo ?? movedTo.id;
+            }
+            setColumns(orderColumns(remaining));
+            setTasks((prev) =>
+              prev.map((task) =>
+                task.status === column.id ? { ...task, status: targetId } : task,
+              ),
+            );
+            notify(
+              movedTasks > 0
+                ? `Column deleted. ${movedTasks} task${movedTasks === 1 ? '' : 's'} moved to the first column.`
+                : 'Column deleted.',
+            );
+          } catch {
+            notify('Could not delete the column — the API did not respond.');
+          }
+        })();
+      },
+    });
+  };
+
   const onDropTask = (task: Task, status: TaskStatus) => {
     void moveTask(task, status);
   };
@@ -356,7 +485,7 @@ export default function App() {
               }}
               filteredCount={filteredTasks.length}
               totalCount={tasks.length}
-              onNewTask={() => setTaskEditor({ mode: 'new', status: 'todo' })}
+              onNewTask={() => setTaskEditor({ mode: 'new', status: columns[0]?.id ?? 'todo' })}
             />
 
             {tasks.length === 0 ? (
@@ -366,6 +495,7 @@ export default function App() {
               </div>
             ) : (
               <Board
+                columns={columns}
                 tasks={filteredTasks}
                 hasFilters={hasFilters}
                 onOpenTask={(task) => setSelectedTaskId(task.id)}
@@ -375,13 +505,22 @@ export default function App() {
               />
             )}
           </>
-        ) : (
+        ) : view === 'systems' ? (
           <SystemsView
             systems={systems}
             tasks={tasks}
             onNewSystem={() => setSystemEditor({ mode: 'new' })}
             onEditSystem={(system) => setSystemEditor({ mode: 'edit', system })}
             onDeleteSystem={askDeleteSystem}
+          />
+        ) : (
+          <SettingsView
+            columns={columns}
+            tasks={tasks}
+            saving={saving}
+            onCreateColumn={(input) => void createColumn(input)}
+            onUpdateColumn={(column, patch) => void updateColumn(column, patch)}
+            onDeleteColumn={askDeleteColumn}
           />
         )}
       </main>
@@ -390,6 +529,7 @@ export default function App() {
         <TaskDetail
           task={selectedTask}
           systemName={systemName(selectedTask.systemId)}
+          columns={columns}
           onClose={() => setSelectedTaskId(null)}
           onEdit={() => setTaskEditor({ mode: 'edit', task: selectedTask })}
           onDelete={() => askDeleteTask(selectedTask)}
@@ -402,7 +542,7 @@ export default function App() {
       )}
 
       {taskEditor && (
-        <TaskForm editor={taskEditor} systems={systems} onClose={() => setTaskEditor(null)} onSave={(input) => void saveTask(input)} saving={saving} />
+        <TaskForm editor={taskEditor} systems={systems} columns={columns} onClose={() => setTaskEditor(null)} onSave={(input) => void saveTask(input)} saving={saving} />
       )}
 
       {systemEditor && (

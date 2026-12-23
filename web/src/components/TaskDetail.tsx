@@ -3,8 +3,9 @@ import type { FormEvent, ReactNode } from 'react';
 import { Modal } from './Modal';
 import { bugReportMarkdown, copyText } from '../lib/bugReport';
 import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
-import { PRIORITIES, STATUSES, TASK_TYPES, TEST_TYPES, labelOf } from '../lib/types';
-import type { Id, Task } from '../lib/types';
+import { columnLabel } from '../lib/columns';
+import { PRIORITIES, TASK_TYPES, TEST_TYPES, labelOf } from '../lib/types';
+import type { BoardColumn, Id, Task } from '../lib/types';
 
 function DetailField({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -18,6 +19,7 @@ function DetailField({ label, children }: { label: string; children: ReactNode }
 export function TaskDetail({
   task,
   systemName,
+  columns,
   onClose,
   onEdit,
   onDelete,
@@ -29,6 +31,7 @@ export function TaskDetail({
 }: {
   task: Task;
   systemName: string | null;
+  columns: BoardColumn[];
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -59,7 +62,7 @@ export function TaskDetail({
   };
 
   const copyReport = async () => {
-    const ok = await copyText(bugReportMarkdown(task, systemName));
+    const ok = await copyText(bugReportMarkdown(task, systemName, columns));
     notify(ok ? 'Bug report copied as Markdown.' : 'Could not copy automatically — your browser blocked it.');
   };
 
@@ -71,7 +74,7 @@ export function TaskDetail({
             labelOf(TASK_TYPES, task.taskType),
             labelOf(TEST_TYPES, task.testType),
             `${labelOf(PRIORITIES, task.priority)} priority`,
-            labelOf(STATUSES, task.status),
+            columnLabel(columns, task.status),
             ...(isBug && task.severity ? [`${labelOf(PRIORITIES, task.severity)} severity`] : []),
           ].join(' · ')}
         </p>

@@ -1,13 +1,14 @@
-import { PRIORITIES, STATUSES, TEST_TYPES, labelOf } from './types';
-import type { Task } from './types';
+import { columnLabel } from './columns';
+import { PRIORITIES, TEST_TYPES, labelOf } from './types';
+import type { BoardColumn, Task } from './types';
 
-export function bugReportMarkdown(task: Task, systemName: string | null): string {
+export function bugReportMarkdown(task: Task, systemName: string | null, columns: BoardColumn[] = []): string {
   const lines: string[] = [`## Bug: ${task.title}`, ''];
   const meta: [string, string | null][] = [
     ['System', systemName],
     ['Severity', task.severity ? labelOf(PRIORITIES, task.severity) : null],
     ['Priority', labelOf(PRIORITIES, task.priority)],
-    ['Status', labelOf(STATUSES, task.status)],
+    ['Status', columnLabel(columns, task.status)],
     ['Test type', labelOf(TEST_TYPES, task.testType)],
     ['Assigned dev', task.assigneeDev],
     ['Evidence', task.evidenceUrl],

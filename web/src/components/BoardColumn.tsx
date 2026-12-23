@@ -1,22 +1,27 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { TaskCard } from './TaskCard';
-import type { Id, Task, TaskStatus } from '../lib/types';
+import { columnColorHex } from '../lib/types';
+import type { BoardColumn as BoardColumnType, Id, Task, TaskStatus } from '../lib/types';
 
 export function BoardColumn({
   column,
   tasks,
   hasFilters,
   isDragOver,
+  canMovePrev,
+  canMoveNext,
   draggingTaskId,
   onOpenTask,
   onMoveTask,
   onAddTask,
   onCardPointerDown,
 }: {
-  column: { value: TaskStatus; label: string };
+  column: BoardColumnType;
   tasks: Task[];
   hasFilters: boolean;
   isDragOver: boolean;
+  canMovePrev: boolean;
+  canMoveNext: boolean;
   draggingTaskId: Id | null;
   onOpenTask: (task: Task) => void;
   onMoveTask: (task: Task, direction: -1 | 1) => void;
@@ -25,20 +30,20 @@ export function BoardColumn({
 }) {
   return (
     <section
-      className={`column column-${column.value}${isDragOver ? ' column-dragover' : ''}`}
-      data-status={column.value}
-      aria-label={`${column.label} column`}
+      className={`column${isDragOver ? ' column-dragover' : ''}`}
+      data-status={column.id}
+      aria-label={`${column.name} column`}
     >
       <div className="column-header">
-        <span className="column-dot" aria-hidden="true" />
-        <h2>{column.label}</h2>
+        <span className="column-dot" style={{ background: columnColorHex(column.color) }} aria-hidden="true" />
+        <h2>{column.name}</h2>
         <span className="column-count">{tasks.length}</span>
         <button
           type="button"
           className="icon-btn icon-btn-small column-add"
-          aria-label={`Add task to ${column.label}`}
-          title={`Add task to ${column.label}`}
-          onClick={() => onAddTask(column.value)}
+          aria-label={`Add task to ${column.name}`}
+          title={`Add task to ${column.name}`}
+          onClick={() => onAddTask(column.id)}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
         </button>
@@ -49,6 +54,8 @@ export function BoardColumn({
             key={task.id}
             task={task}
             isDragSource={draggingTaskId === task.id}
+            canMovePrev={canMovePrev}
+            canMoveNext={canMoveNext}
             onOpen={() => onOpenTask(task)}
             onMove={(direction) => onMoveTask(task, direction)}
             onPointerDown={(e) => onCardPointerDown(task, e)}

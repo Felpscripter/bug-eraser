@@ -1,4 +1,5 @@
-import type { ChecklistItem, SystemItem, Task } from './types';
+import { DEFAULT_COLUMNS } from './types';
+import type { BoardColumn, ChecklistItem, SystemItem, Task } from './types';
 
 function item(id: string, text: string, done: boolean, position: number): ChecklistItem {
   return { id, text, done, origin: 'manual', position };
@@ -214,4 +215,8 @@ export function demoTasks(): Task[] {
       ],
     }),
   ];
+}
+
+export function demoColumns(): BoardColumn[] {
+  return DEFAULT_COLUMNS.map((column) => ({ ...column }));
 }

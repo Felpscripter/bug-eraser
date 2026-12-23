@@ -4,7 +4,45 @@ export type TaskType = 'feature' | 'bug' | 'retest' | 'release';
 export type TestType = 'functional' | 'exploratory' | 'smoke' | 'regression' | 'api' | 'mobile';
 export type Priority = 'low' | 'medium' | 'high' | 'critical';
 export type Severity = 'low' | 'medium' | 'high' | 'critical';
-export type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'done';
+export type TaskStatus = string;
+export type ColumnColor = 'gray' | 'yellow' | 'purple' | 'green' | 'blue' | 'red' | 'orange' | 'pink';
+
+export interface BoardColumn {
+  id: string;
+  name: string;
+  color: ColumnColor;
+  position: number;
+}
+
+export interface ColumnInput {
+  name: string;
+  color?: ColumnColor;
+  position?: number;
+}
+
+export type ColumnPatch = Partial<ColumnInput>;
+
+export const COLUMN_COLORS: { value: ColumnColor; label: string; hex: string }[] = [
+  { value: 'gray', label: 'Gray', hex: '#98989f' },
+  { value: 'yellow', label: 'Yellow', hex: '#ffd60a' },
+  { value: 'purple', label: 'Purple', hex: '#bf5af2' },
+  { value: 'green', label: 'Green', hex: '#30d158' },
+  { value: 'blue', label: 'Blue', hex: '#0a84ff' },
+  { value: 'red', label: 'Red', hex: '#ff453a' },
+  { value: 'orange', label: 'Orange', hex: '#ff9f0a' },
+  { value: 'pink', label: 'Pink', hex: '#ff375f' },
+];
+
+export function columnColorHex(color: ColumnColor): string {
+  return COLUMN_COLORS.find((entry) => entry.value === color)?.hex ?? '#98989f';
+}
+
+export const DEFAULT_COLUMNS: BoardColumn[] = [
+  { id: 'todo', name: 'To do', color: 'gray', position: 0 },
+  { id: 'in_progress', name: 'In progress', color: 'yellow', position: 1 },
+  { id: 'in_review', name: 'In review', color: 'purple', position: 2 },
+  { id: 'done', name: 'Done', color: 'green', position: 3 },
+];
 
 export interface SystemItem {
   id: Id;
@@ -44,13 +82,6 @@ export interface Task {
 
 export type SystemInput = Omit<SystemItem, 'id'>;
 export type TaskInput = Omit<Task, 'id' | 'checklist'>;
-
-export const STATUSES: { value: TaskStatus; label: string }[] = [
-  { value: 'todo', label: 'To do' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'in_review', label: 'In review' },
-  { value: 'done', label: 'Done' },
-];
 
 export const TASK_TYPES: { value: TaskType; label: string }[] = [
   { value: 'feature', label: 'Feature' },

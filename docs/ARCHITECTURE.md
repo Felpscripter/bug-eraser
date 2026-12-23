@@ -30,11 +30,12 @@ index.ts        Bootstrap: picks the store, starts the server
 app.ts          Builds the Express app and mounts the routers
 routes/         One router per resource
   health.ts       GET /health
+  columns.ts      /columns CRUD (board stages)
   systems.ts      /systems CRUD
   tasks.ts        /tasks CRUD, filters, checklist sub-resource
   helpers.ts      Shared route helpers
 domain/         Pure rules, no I/O
-  types.ts        Task, checklist and system types and enums
+  types.ts        Column, task, checklist and system types and enums
   validation.ts   Payload parsing and validation
 store/          Persistence behind one interface
   index.ts        Store interface and filter matching
@@ -53,11 +54,12 @@ Tests live in `api/tests/` and run against the in-memory store:
 main.tsx        Entry point
 App.tsx         Main state, handlers and screen composition
 components/     One component per file: board, column, task card,
-                task detail, task/system forms, systems view,
-                toolbar with search and filters, modal, header
+                task detail, task/system/column forms, systems and
+                settings views, toolbar, modal, header
 lib/            Non-visual code
   api.ts          API client
   demo.ts         Demo data used when the API is unreachable
+  columns.ts      Column ordering, slugs and orphan-status handling
   types.ts        Shared types and labels
   bugReport.ts    Ready-to-paste Markdown bug report
   taskUtils.ts    Progress, due-date and id helpers

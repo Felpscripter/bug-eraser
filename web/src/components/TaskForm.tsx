@@ -4,18 +4,20 @@ import { FormField } from './FormField';
 import { Modal } from './Modal';
 import type { TaskEditor } from '../lib/editorState';
 import { orNull } from '../lib/formUtils';
-import { PRIORITIES, STATUSES, TASK_TYPES, TEST_TYPES } from '../lib/types';
-import type { Priority, Severity, SystemItem, Task, TaskInput, TaskStatus } from '../lib/types';
+import { PRIORITIES, TASK_TYPES, TEST_TYPES } from '../lib/types';
+import type { BoardColumn, Priority, Severity, SystemItem, Task, TaskInput, TaskStatus } from '../lib/types';
 
 export function TaskForm({
   editor,
   systems,
+  columns,
   onClose,
   onSave,
   saving,
 }: {
   editor: TaskEditor;
   systems: SystemItem[];
+  columns: BoardColumn[];
   onClose: () => void;
   onSave: (input: TaskInput) => void;
   saving: boolean;
@@ -26,7 +28,7 @@ export function TaskForm({
   const [testType, setTestType] = useState<Task['testType']>(existing?.testType ?? 'functional');
   const [systemId, setSystemId] = useState<string>(existing?.systemId ?? '');
   const [priority, setPriority] = useState<Priority>(existing?.priority ?? 'medium');
-  const [status, setStatus] = useState<TaskStatus>(existing?.status ?? (editor.mode === 'new' ? editor.status : 'todo'));
+  const [status, setStatus] = useState<TaskStatus>(existing?.status ?? (editor.mode === 'new' ? editor.status : columns[0]?.id ?? 'todo'));
   const [description, setDescription] = useState(existing?.description ?? '');
   const [externalLink, setExternalLink] = useState(existing?.externalLink ?? '');
   const [dueDate, setDueDate] = useState(existing?.dueDate?.slice(0, 10) ?? '');
@@ -91,7 +93,7 @@ export function TaskForm({
           </FormField>
           <FormField label="Status">
             <select className="input" value={status} onChange={(e) => setStatus(e.target.value as TaskStatus)}>
-              {STATUSES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {columns.map((column) => <option key={column.id} value={column.id}>{column.name}</option>)}
             </select>
           </FormField>
           <FormField label="Due date">

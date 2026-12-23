@@ -1,0 +1,111 @@
+.settings-section {
+  max-width: 860px;
+}
+
+.settings-section h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.settings-hint {
+  margin: 6px 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.settings-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  animation: card-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--border);
+}
+
+.settings-name {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 8px;
+  width: 190px;
+  min-width: 0;
+}
+
+.settings-name:hover {
+  border-color: var(--border);
+}
+
+.settings-name:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.settings-count {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.color-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.color-swatch {
+  appearance: none;
+  border: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  cursor: pointer;
+  flex: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.color-swatch-small {
+  width: 16px;
+  height: 16px;
+}
+
+.color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.color-swatch-selected {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+.settings-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.settings-actions .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.settings-actions .btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

@@ -6,9 +6,10 @@ Built by a QA engineer, from a QA point of view.
 
 ## Features
 
-- **Kanban board** — To do, In progress, In review, Done. A bug is one
-  type of card; the others are features to test, retests and release
-  validations.
+- **Kanban board** — a bug is one type of card; the others are features
+  to test, retests and release validations.
+- **Custom columns** — add, rename, recolor, reorder or remove board
+  columns in Settings; deleting one moves its tasks to the first column.
 - **Test type on every card** — functional, exploratory, smoke,
   regression, API or mobile.
 - **Checklist inside each task** — one list per task, with progress

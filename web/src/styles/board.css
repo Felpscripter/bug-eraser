@@ -1,6 +1,7 @@
 .board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(228px, 1fr));
+  overflow-x: auto;
+  padding-bottom: 12px;
   gap: 22px;
   align-items: start;
 }
@@ -36,18 +37,6 @@
   border-radius: 50%;
   background: var(--faint);
   flex: none;
-}
-
-.column-in_progress .column-dot {
-  background: #ffd60a;
-}
-
-.column-in_review .column-dot {
-  background: #bf5af2;
-}
-
-.column-done .column-dot {
-  background: #30d158;
 }
 
 .column-count {

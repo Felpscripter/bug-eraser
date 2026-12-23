@@ -1,6 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { checklistProgress } from '../lib/taskUtils';
-import { PRIORITIES, STATUSES, labelOf } from '../lib/types';
+import { PRIORITIES, labelOf } from '../lib/types';
 import type { Task } from '../lib/types';
 
 export function TaskCard({
@@ -8,16 +8,19 @@ export function TaskCard({
   onOpen,
   onMove,
   isDragSource = false,
+  canMovePrev = false,
+  canMoveNext = false,
   onPointerDown,
 }: {
   task: Task;
   onOpen: () => void;
   onMove: (direction: -1 | 1) => void;
   isDragSource?: boolean;
+  canMovePrev?: boolean;
+  canMoveNext?: boolean;
   onPointerDown?: (e: ReactPointerEvent<HTMLElement>) => void;
 }) {
   const progress = checklistProgress(task);
-  const statusIndex = STATUSES.findIndex((s) => s.value === task.status);
   const priorityLabel = labelOf(PRIORITIES, task.priority);
 
   return (
@@ -47,7 +50,7 @@ export function TaskCard({
           <button
             type="button"
             className="move-btn"
-            disabled={statusIndex <= 0}
+            disabled={!canMovePrev}
             aria-label="Move to previous column"
             title="Move to previous column"
             onClick={(e) => {
@@ -60,7 +63,7 @@ export function TaskCard({
           <button
             type="button"
             className="move-btn"
-            disabled={statusIndex >= STATUSES.length - 1}
+            disabled={!canMoveNext}
             aria-label="Move to next column"
             title="Move to next column"
             onClick={(e) => {

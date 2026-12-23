@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { BoardColumn } from './BoardColumn';
 import { TaskCard } from './TaskCard';
-import { STATUSES } from '../lib/types';
-import type { Task, TaskStatus } from '../lib/types';
+import type { BoardColumn as BoardColumnType, Task, TaskStatus } from '../lib/types';
 
 type DragState = {
   task: Task;
@@ -24,6 +23,7 @@ type PendingDrag = {
 };
 
 export function Board({
+  columns,
   tasks,
   hasFilters,
   onOpenTask,
@@ -31,6 +31,7 @@ export function Board({
   onAddTask,
   onDropTask,
 }: {
+  columns: BoardColumnType[];
   tasks: Task[];
   hasFilters: boolean;
   onOpenTask: (task: Task) => void;
@@ -46,13 +47,15 @@ export function Board({
   const suppressClickUntilRef = useRef(0);
   const onDropTaskRef = useRef(onDropTask);
   onDropTaskRef.current = onDropTask;
+  const columnsRef = useRef(columns);
+  columnsRef.current = columns;
 
   useEffect(() => {
     const statusAtPoint = (x: number, y: number): TaskStatus | null => {
       const el = document.elementFromPoint(x, y);
       const column = el instanceof HTMLElement ? el.closest<HTMLElement>('[data-status]') : null;
       const status = column?.dataset.status;
-      return STATUSES.some((s) => s.value === status) ? (status as TaskStatus) : null;
+      return status && columnsRef.current.some((column) => column.id === status) ? status : null;
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -133,14 +136,19 @@ export function Board({
   };
 
   return (
-    <div className="board">
-      {STATUSES.map((column) => (
+    <div
+      className="board"
+      style={{ gridTemplateColumns: `repeat(${Math.max(columns.length, 1)}, minmax(228px, 1fr))` }}
+    >
+      {columns.map((column, index) => (
         <BoardColumn
-          key={column.value}
+          key={column.id}
           column={column}
-          tasks={tasks.filter((t) => t.status === column.value)}
+          tasks={tasks.filter((t) => t.status === column.id)}
           hasFilters={hasFilters}
-          isDragOver={dragOverStatus === column.value}
+          isDragOver={dragOverStatus === column.id}
+          canMovePrev={index > 0}
+          canMoveNext={index < columns.length - 1}
           draggingTaskId={drag?.task.id ?? null}
           onOpenTask={handleOpenTask}
           onMoveTask={onMoveTask}
