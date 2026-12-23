@@ -30,6 +30,9 @@ export default function App() {
   const [confirm, setConfirm] = useState<ConfirmState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(
+    () => window.localStorage.getItem('bug-eraser-sidebar') === 'hidden',
+  );
   const toastTimer = useRef<number | undefined>(undefined);
 
   const notify = (message: string) => {
@@ -67,6 +70,10 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem('bug-eraser-sidebar', sidebarHidden ? 'hidden' : 'shown');
+  }, [sidebarHidden]);
 
   useEffect(() => {
     if (!demoMode || loading) return;
@@ -293,13 +300,27 @@ export default function App() {
   };
 
   return (
-    <div className="app">
-      <Header
-        view={view}
-        onViewChange={setView}
-        demoMode={demoMode}
-        loading={loading}
-      />
+    <div className={`app${sidebarHidden ? ' app-sidebar-hidden' : ''}`}>
+      {!sidebarHidden && (
+        <Header
+          view={view}
+          onViewChange={setView}
+          demoMode={demoMode}
+          loading={loading}
+          onHide={() => setSidebarHidden(true)}
+        />
+      )}
+      {sidebarHidden && (
+        <button
+          type="button"
+          className="sidebar-show-btn"
+          aria-label="Show sidebar"
+          title="Show sidebar"
+          onClick={() => setSidebarHidden(false)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6 2.5v11" /></svg>
+        </button>
+      )}
 
       <main className="main">
         {loading ? (

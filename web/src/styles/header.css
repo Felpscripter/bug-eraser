@@ -99,3 +99,74 @@
   font-size: 12px;
   line-height: 1.45;
 }
+
+.brand {
+  width: 100%;
+}
+
+.sidebar-toggle {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--faint);
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sidebar-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.sidebar-toggle:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.sidebar-show-btn {
+  position: fixed;
+  top: 22px;
+  left: 18px;
+  z-index: 40;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sidebar-show-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.sidebar-show-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.app-sidebar-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-sidebar-hidden .main {
+  padding-left: 68px;
+}

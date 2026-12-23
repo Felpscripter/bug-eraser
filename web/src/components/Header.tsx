@@ -7,17 +7,28 @@ export function Header({
   onViewChange,
   demoMode,
   loading,
+  onHide,
 }: {
   view: View;
   onViewChange: (view: View) => void;
   demoMode: boolean;
   loading: boolean;
+  onHide: () => void;
 }) {
   return (
     <header className="sidebar">
       <div className="brand">
         <Logo />
         <h1>Bug Eraser</h1>
+        <button
+          type="button"
+          className="sidebar-toggle"
+          aria-label="Hide sidebar"
+          title="Hide sidebar"
+          onClick={onHide}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2" /><path d="M6 2.5v11" /></svg>
+        </button>
       </div>
       <nav className="nav" aria-label="Main">
         <button type="button" className={`nav-btn${view === 'board' ? ' nav-btn-active' : ''}`} onClick={() => onViewChange('board')}>
