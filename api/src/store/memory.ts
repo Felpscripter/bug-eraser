@@ -200,6 +200,10 @@ export class MemoryStore implements Store {
       severity: input.severity ?? null,
       evidenceUrl: input.evidenceUrl ?? "",
       assigneeDev: input.assigneeDev ?? "",
+      environment: input.environment ?? null,
+      reproducibility: input.reproducibility ?? null,
+      buildVersion: input.buildVersion ?? "",
+      deviceInfo: input.deviceInfo ?? "",
       checklist: (input.checklist ?? []).map((item, index) => ({
         id: this.nextChecklistId++,
         text: item.text,

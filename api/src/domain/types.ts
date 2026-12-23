@@ -20,6 +20,8 @@ export const COLUMN_COLORS = [
 ] as const;
 export const SEVERITIES = ["low", "medium", "high", "critical"] as const;
 export const CHECKLIST_ORIGINS = ["manual", "ai"] as const;
+export const ENVIRONMENTS = ["dev", "staging", "production"] as const;
+export const REPRODUCIBILITIES = ["always", "sometimes", "once"] as const;
 
 export type TaskType = (typeof TASK_TYPES)[number];
 export type TestType = (typeof TEST_TYPES)[number];
@@ -28,6 +30,8 @@ export type TaskStatus = string;
 export type ColumnColor = (typeof COLUMN_COLORS)[number];
 export type Severity = (typeof SEVERITIES)[number];
 export type ChecklistOrigin = (typeof CHECKLIST_ORIGINS)[number];
+export type Environment = (typeof ENVIRONMENTS)[number];
+export type Reproducibility = (typeof REPRODUCIBILITIES)[number];
 
 export interface BoardColumn {
   id: string;
@@ -92,6 +96,10 @@ export interface Task {
   severity: Severity | null;
   evidenceUrl: string;
   assigneeDev: string;
+  environment: Environment | null;
+  reproducibility: Reproducibility | null;
+  buildVersion: string;
+  deviceInfo: string;
   checklist: ChecklistItem[];
   createdAt: string;
   updatedAt: string;
@@ -127,6 +135,10 @@ export interface TaskInput {
   severity?: Severity | null;
   evidenceUrl?: string;
   assigneeDev?: string;
+  environment?: Environment | null;
+  reproducibility?: Reproducibility | null;
+  buildVersion?: string;
+  deviceInfo?: string;
   checklist?: ChecklistItemInput[];
 }
 

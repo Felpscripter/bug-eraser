@@ -63,6 +63,10 @@ const CREATE_TABLES = [
     severity ENUM('low','medium','high','critical') NULL,
     evidence_url VARCHAR(2048) NOT NULL DEFAULT '',
     assignee_dev VARCHAR(255) NOT NULL DEFAULT '',
+    environment ENUM('dev','staging','production') NULL,
+    reproducibility ENUM('always','sometimes','once') NULL,
+    build_version VARCHAR(255) NOT NULL DEFAULT '',
+    device_info VARCHAR(255) NOT NULL DEFAULT '',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -123,6 +127,10 @@ type TaskRow = RowDataPacket & {
   severity: Task["severity"];
   evidence_url: string;
   assignee_dev: string;
+  environment: Task["environment"];
+  reproducibility: Task["reproducibility"];
+  build_version: string;
+  device_info: string;
   created_at: string;
   updated_at: string;
 };
@@ -188,6 +196,10 @@ function mapTask(row: TaskRow, checklist: ChecklistItem[]): Task {
     severity: row.severity,
     evidenceUrl: row.evidence_url,
     assigneeDev: row.assignee_dev,
+    environment: row.environment ?? null,
+    reproducibility: row.reproducibility ?? null,
+    buildVersion: row.build_version ?? "",
+    deviceInfo: row.device_info ?? "",
     checklist,
     createdAt: toIso(row.created_at),
     updatedAt: toIso(row.updated_at),
@@ -210,6 +222,10 @@ const TASK_COLUMNS: Record<keyof TaskPatch, string> = {
   severity: "severity",
   evidenceUrl: "evidence_url",
   assigneeDev: "assignee_dev",
+  environment: "environment",
+  reproducibility: "reproducibility",
+  buildVersion: "build_version",
+  deviceInfo: "device_info",
 };
 
 export class MysqlStore implements Store {
@@ -247,6 +263,7 @@ export class MysqlStore implements Store {
       }
     }
     await this.migrateTaskStatus();
+    await this.migrateTaskBugFields();
     await this.seedColumnsIfEmpty();
     await this.seedIfEmpty();
   }
@@ -263,6 +280,29 @@ export class MysqlStore implements Store {
       await this.pool.query(
         "ALTER TABLE tasks MODIFY status VARCHAR(64) NOT NULL DEFAULT 'todo'",
       );
+    }
+  }
+
+  private async migrateTaskBugFields(): Promise<void> {
+    const [rows] = await this.pool.query<RowDataPacket[]>(
+      `SELECT COLUMN_NAME AS columnName
+         FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'tasks'`,
+    );
+    const existing = new Set(rows.map((row) => String(row.columnName)));
+    const additions: Record<string, string> = {
+      environment: "ENUM('dev','staging','production') NULL",
+      reproducibility: "ENUM('always','sometimes','once') NULL",
+      build_version: "VARCHAR(255) NOT NULL DEFAULT ''",
+      device_info: "VARCHAR(255) NOT NULL DEFAULT ''",
+    };
+    for (const [column, definition] of Object.entries(additions)) {
+      if (!existing.has(column)) {
+        await this.pool.query(
+          `ALTER TABLE tasks ADD COLUMN ${column} ${definition}`,
+        );
+      }
     }
   }
 
@@ -311,8 +351,9 @@ export class MysqlStore implements Store {
              (id, title, task_type, test_type, system_id, priority, status,
               description, external_link, due_date, steps_to_reproduce,
               expected_result, actual_result, severity, evidence_url,
-              assignee_dev, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              assignee_dev, environment, reproducibility, build_version,
+              device_info, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             task.id,
             task.title,
@@ -330,6 +371,10 @@ export class MysqlStore implements Store {
             task.severity,
             task.evidenceUrl,
             task.assigneeDev,
+            task.environment,
+            task.reproducibility,
+            task.buildVersion,
+            task.deviceInfo,
             toMysqlDateTime(task.createdAt),
             toMysqlDateTime(task.updatedAt),
           ],
@@ -608,8 +653,9 @@ export class MysqlStore implements Store {
         `INSERT INTO tasks
            (title, task_type, test_type, system_id, priority, status,
             description, external_link, due_date, steps_to_reproduce,
-            expected_result, actual_result, severity, evidence_url, assignee_dev)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            expected_result, actual_result, severity, evidence_url, assignee_dev,
+            environment, reproducibility, build_version, device_info)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           input.title,
           input.taskType ?? "feature",
@@ -628,6 +674,10 @@ export class MysqlStore implements Store {
           input.severity ?? null,
           input.evidenceUrl ?? "",
           input.assigneeDev ?? "",
+          input.environment ?? null,
+          input.reproducibility ?? null,
+          input.buildVersion ?? "",
+          input.deviceInfo ?? "",
         ],
       );
       const taskId = result.insertId;

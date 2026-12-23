@@ -305,6 +305,57 @@ describe("Bug Eraser API (in-memory store)", () => {
     assert.equal(gone.status, 404);
   });
 
+  it("creates and edits a bug with the bug report fields", async () => {
+    const created = await request("POST", "/tasks", {
+      title: "Crash on save",
+      taskType: "bug",
+      severity: "critical",
+      environment: "staging",
+      reproducibility: "sometimes",
+      buildVersion: "v1.2.3 (build 42)",
+      deviceInfo: "iPhone 16e, iOS 18",
+      stepsToReproduce: "1. Open the form.\n2. Tap Save.",
+      expectedResult: "The record is saved.",
+      actualResult: "The app crashes.",
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.json.environment, "staging");
+    assert.equal(created.json.reproducibility, "sometimes");
+    assert.equal(created.json.buildVersion, "v1.2.3 (build 42)");
+    assert.equal(created.json.deviceInfo, "iPhone 16e, iOS 18");
+
+    const edited = await request("PATCH", `/tasks/${created.json.id}`, {
+      environment: "production",
+      reproducibility: null,
+      buildVersion: "v1.2.4",
+    });
+    assert.equal(edited.status, 200);
+    assert.equal(edited.json.environment, "production");
+    assert.equal(edited.json.reproducibility, null);
+    assert.equal(edited.json.buildVersion, "v1.2.4");
+    assert.equal(edited.json.deviceInfo, "iPhone 16e, iOS 18");
+
+    const invalidEnvironment = await request("POST", "/tasks", {
+      title: "Bad environment",
+      taskType: "bug",
+      environment: "qa",
+    });
+    assert.equal(invalidEnvironment.status, 400);
+    assert.match(invalidEnvironment.json.error.message, /environment must be one of/);
+
+    const invalidReproducibility = await request("PATCH", `/tasks/${created.json.id}`, {
+      reproducibility: "often",
+    });
+    assert.equal(invalidReproducibility.status, 400);
+
+    const tooLong = await request("PATCH", `/tasks/${created.json.id}`, {
+      deviceInfo: "x".repeat(256),
+    });
+    assert.equal(tooLong.status, 400);
+
+    await request("DELETE", `/tasks/${created.json.id}`);
+  });
+
   it("deletes a task", async () => {
     const removed = await request("DELETE", `/tasks/${createdTaskId}`);
     assert.equal(removed.status, 204);

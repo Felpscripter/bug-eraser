@@ -1,7 +1,9 @@
 import {
   CHECKLIST_ORIGINS,
   COLUMN_COLORS,
+  ENVIRONMENTS,
   PRIORITIES,
+  REPRODUCIBILITIES,
   SEVERITIES,
   TASK_TYPES,
   TEST_TYPES,
@@ -67,6 +69,22 @@ function optionalString(
     throw validationError(`${field} must be a string`, {
       [field]: "must be a string",
     });
+  }
+  target[field] = body[field];
+}
+
+function optionalShortString(
+  body: Body,
+  field: string,
+  maxLength: number,
+  target: Record<string, unknown>,
+): void {
+  if (body[field] === undefined) return;
+  if (typeof body[field] !== "string" || body[field].length > maxLength) {
+    throw validationError(
+      `${field} must be a string of at most ${maxLength} characters`,
+      { [field]: `must be at most ${maxLength} characters` },
+    );
   }
   target[field] = body[field];
 }
@@ -185,6 +203,10 @@ function parseTaskFields(body: Body, target: Record<string, unknown>): void {
   optionalEnum(body, "priority", PRIORITIES, target);
   optionalStatus(body, target);
   optionalEnum(body, "severity", SEVERITIES, target, true);
+  optionalEnum(body, "environment", ENVIRONMENTS, target, true);
+  optionalEnum(body, "reproducibility", REPRODUCIBILITIES, target, true);
+  optionalShortString(body, "buildVersion", 255, target);
+  optionalShortString(body, "deviceInfo", 255, target);
   optionalSystemId(body, target);
   optionalDueDate(body, target);
   for (const field of [
