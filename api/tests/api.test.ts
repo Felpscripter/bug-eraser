@@ -125,7 +125,7 @@ describe("Bug Eraser API (in-memory store)", () => {
       status: "doing",
     });
     assert.equal(invalidEnum.status, 400);
-    assert.match(invalidEnum.json.error.message, /status must be one of/);
+    assert.match(invalidEnum.json.error.message, /status doing does not exist/);
 
     const unknownSystem = await request("POST", "/tasks", {
       title: "Ghost system",
@@ -222,10 +222,115 @@ describe("Bug Eraser API (in-memory store)", () => {
     assert.equal(missingItem.status, 404);
   });
 
+  it("lists the default columns in board order", async () => {
+    const { status, json } = await request("GET", "/columns");
+    assert.equal(status, 200);
+    assert.deepEqual(
+      json.map((column: any) => [column.id, column.name, column.position]),
+      [
+        ["todo", "To do", 0],
+        ["in_progress", "In progress", 1],
+        ["in_review", "In review", 2],
+        ["done", "Done", 3],
+      ],
+    );
+  });
+
+  it("creates, renames and reorders a custom column", async () => {
+    const created = await request("POST", "/columns", {
+      name: "Blocked",
+      color: "red",
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.json.id, "blocked");
+    assert.equal(created.json.position, 4);
+
+    const duplicate = await request("POST", "/columns", { name: "Blocked" });
+    assert.equal(duplicate.status, 201);
+    assert.equal(duplicate.json.id, "blocked_2");
+    await request("DELETE", "/columns/blocked_2");
+
+    const renamed = await request("PATCH", "/columns/blocked", {
+      name: "Waiting on dev",
+      color: "orange",
+    });
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.json.id, "blocked");
+    assert.equal(renamed.json.name, "Waiting on dev");
+
+    const moved = await request("PATCH", "/columns/blocked", { position: 1 });
+    assert.equal(moved.json.position, 1);
+    const columns = await request("GET", "/columns");
+    assert.deepEqual(
+      columns.json.map((column: any) => column.id),
+      ["todo", "blocked", "in_progress", "in_review", "done"],
+    );
+    assert.deepEqual(
+      columns.json.map((column: any) => column.position),
+      [0, 1, 2, 3, 4],
+    );
+
+    const invalidColor = await request("POST", "/columns", {
+      name: "Neon",
+      color: "neon",
+    });
+    assert.equal(invalidColor.status, 400);
+    const missingName = await request("POST", "/columns", { color: "blue" });
+    assert.equal(missingName.status, 400);
+  });
+
+  it("creates a task in a custom column and moves its tasks on delete", async () => {
+    const task = await request("POST", "/tasks", {
+      title: "Waiting for the API contract",
+      status: "blocked",
+    });
+    assert.equal(task.status, 201);
+    assert.equal(task.json.status, "blocked");
+
+    const filtered = await request("GET", "/tasks?status=blocked");
+    assert.equal(filtered.status, 200);
+    assert.ok(filtered.json.some((entry: any) => entry.id === task.json.id));
+
+    const removed = await request("DELETE", "/columns/blocked");
+    assert.equal(removed.status, 200);
+    assert.equal(removed.json.deleted, true);
+    assert.equal(removed.json.movedTo, "todo");
+    assert.ok(removed.json.movedTasks >= 1);
+
+    const movedTask = await request("GET", `/tasks/${task.json.id}`);
+    assert.equal(movedTask.json.status, "todo");
+    await request("DELETE", `/tasks/${task.json.id}`);
+
+    const gone = await request("GET", "/columns/blocked");
+    assert.equal(gone.status, 404);
+  });
+
   it("deletes a task", async () => {
     const removed = await request("DELETE", `/tasks/${createdTaskId}`);
     assert.equal(removed.status, 204);
     const gone = await request("GET", `/tasks/${createdTaskId}`);
     assert.equal(gone.status, 404);
+  });
+
+  it("refuses to delete the last remaining column", async () => {
+    for (const id of ["in_progress", "in_review", "done"]) {
+      const removed = await request("DELETE", `/columns/${id}`);
+      assert.equal(removed.status, 200, id);
+      assert.equal(removed.json.movedTo, "todo");
+    }
+    const last = await request("DELETE", "/columns/todo");
+    assert.equal(last.status, 400);
+    assert.equal(last.json.error.code, "validation_error");
+
+    const columns = await request("GET", "/columns");
+    assert.deepEqual(
+      columns.json.map((column: any) => column.id),
+      ["todo"],
+    );
+    const tasks = await request("GET", "/tasks");
+    assert.ok(tasks.json.every((task: any) => task.status === "todo"));
+
+    const created = await request("POST", "/tasks", { title: "First column task" });
+    assert.equal(created.json.status, "todo");
   });
 });

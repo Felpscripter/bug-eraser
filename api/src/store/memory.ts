@@ -1,9 +1,21 @@
 import { buildSeed } from "../data/seed";
-import { matchesFilters, type Store } from "./index";
-import type {
-  ChecklistItem,
-  ChecklistItemInput,
-  System,
+import {
+  insertColumn,
+  matchesFilters,
+  moveColumn,
+  orderColumns,
+  uniqueColumnId,
+  type Store,
+} from "./index";
+import {
+  DEFAULT_COLUMNS,
+  type BoardColumn,
+  type ChecklistItem,
+  type ChecklistItemInput,
+  type ColumnInput,
+  type ColumnPatch,
+  type DeleteColumnResult,
+  type System,
   SystemInput,
   SystemPatch,
   Task,
@@ -19,6 +31,7 @@ function clone<T>(value: T): T {
 export class MemoryStore implements Store {
   readonly kind = "memory" as const;
 
+  private columns = new Map<string, BoardColumn>();
   private systems = new Map<number, System>();
   private tasks = new Map<number, Task>();
   private nextSystemId = 1;
@@ -26,6 +39,11 @@ export class MemoryStore implements Store {
   private nextChecklistId = 1;
 
   async init(): Promise<void> {
+    if (this.columns.size === 0) {
+      for (const column of DEFAULT_COLUMNS) {
+        this.columns.set(column.id, clone(column));
+      }
+    }
     if (this.systems.size > 0 || this.tasks.size > 0) return;
     const seed = buildSeed();
     for (const system of seed.systems) {
@@ -42,6 +60,70 @@ export class MemoryStore implements Store {
   }
 
   async close(): Promise<void> {}
+
+  async listColumns(): Promise<BoardColumn[]> {
+    return orderColumns([...this.columns.values()]).map(clone);
+  }
+
+  async getColumn(id: string): Promise<BoardColumn | null> {
+    const column = this.columns.get(id);
+    return column ? clone(column) : null;
+  }
+
+  async createColumn(input: ColumnInput): Promise<BoardColumn> {
+    const id = uniqueColumnId(input.name, new Set(this.columns.keys()));
+    const column: BoardColumn = {
+      id,
+      name: input.name,
+      color: input.color ?? "gray",
+      position: input.position ?? this.columns.size,
+    };
+    const ordered = insertColumn(
+      [...this.columns.values()],
+      column,
+      input.position,
+    );
+    this.columns = new Map(ordered.map((entry) => [entry.id, entry]));
+    return clone(this.columns.get(id) as BoardColumn);
+  }
+
+  async updateColumn(
+    id: string,
+    patch: ColumnPatch,
+  ): Promise<BoardColumn | null> {
+    const column = this.columns.get(id);
+    if (!column) return null;
+    if (patch.name !== undefined) column.name = patch.name;
+    if (patch.color !== undefined) column.color = patch.color;
+    let ordered = orderColumns([...this.columns.values()]);
+    if (patch.position !== undefined) {
+      ordered = moveColumn(ordered, id, patch.position);
+    }
+    this.columns = new Map(ordered.map((entry) => [entry.id, entry]));
+    return clone(this.columns.get(id) as BoardColumn);
+  }
+
+  async deleteColumn(id: string): Promise<DeleteColumnResult> {
+    if (!this.columns.has(id)) {
+      return { deleted: false, movedTasks: 0, movedTo: null };
+    }
+    const remaining = orderColumns(
+      [...this.columns.values()].filter((column) => column.id !== id),
+    );
+    const movedTo = remaining[0]?.id ?? null;
+    let movedTasks = 0;
+    if (movedTo) {
+      for (const task of this.tasks.values()) {
+        if (task.status === id) {
+          task.status = movedTo;
+          task.updatedAt = new Date().toISOString();
+          movedTasks++;
+        }
+      }
+    }
+    this.columns = new Map(remaining.map((entry) => [entry.id, entry]));
+    return { deleted: true, movedTasks, movedTo };
+  }
 
   async listSystems(): Promise<System[]> {
     return [...this.systems.values()]
@@ -108,7 +190,7 @@ export class MemoryStore implements Store {
       testType: input.testType ?? "functional",
       systemId: input.systemId ?? null,
       priority: input.priority ?? "medium",
-      status: input.status ?? "todo",
+      status: input.status ?? orderColumns([...this.columns.values()])[0]?.id ?? "todo",
       description: input.description ?? "",
       externalLink: input.externalLink ?? "",
       dueDate: input.dueDate ?? null,

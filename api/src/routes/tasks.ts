@@ -9,7 +9,7 @@ import {
   parseTaskPatch,
 } from "../domain/validation";
 import type { Store } from "../store";
-import { assertSystemExists, asyncHandler } from "./helpers";
+import { assertColumnExists, assertSystemExists, asyncHandler } from "./helpers";
 
 export function createTasksRouter(store: Store): Router {
   const router = Router();
@@ -18,6 +18,7 @@ export function createTasksRouter(store: Store): Router {
     "/",
     asyncHandler(async (req, res) => {
       const filters = parseTaskFilters(req.query as Record<string, unknown>);
+      await assertColumnExists(store, filters.status);
       res.json(await store.listTasks(filters));
     }),
   );
@@ -27,6 +28,7 @@ export function createTasksRouter(store: Store): Router {
     asyncHandler(async (req, res) => {
       const input = parseTaskInput(req.body);
       await assertSystemExists(store, input.systemId);
+      await assertColumnExists(store, input.status);
       res.status(201).json(await store.createTask(input));
     }),
   );
@@ -46,6 +48,7 @@ export function createTasksRouter(store: Store): Router {
       const id = parseId(req.params.id, "Task");
       const patch = parseTaskPatch(req.body);
       await assertSystemExists(store, patch.systemId);
+      await assertColumnExists(store, patch.status);
       const task = await store.updateTask(id, patch);
       if (!task) throw notFound("Task");
       res.json(task);

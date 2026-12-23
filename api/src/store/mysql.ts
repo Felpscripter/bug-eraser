@@ -1,11 +1,22 @@
 import mysql from "mysql2/promise";
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { buildSeed } from "../data/seed";
-import type { Store } from "./index";
-import type {
-  ChecklistItem,
-  ChecklistItemInput,
-  System,
+import {
+  insertColumn,
+  moveColumn,
+  orderColumns,
+  uniqueColumnId,
+  type Store,
+} from "./index";
+import {
+  DEFAULT_COLUMNS,
+  type BoardColumn,
+  type ChecklistItem,
+  type ChecklistItemInput,
+  type ColumnInput,
+  type ColumnPatch,
+  type DeleteColumnResult,
+  type System,
   SystemInput,
   SystemPatch,
   Task,
@@ -15,6 +26,16 @@ import type {
 } from "../domain/types";
 
 const CREATE_TABLES = [
+  `CREATE TABLE IF NOT EXISTS board_columns (
+    id VARCHAR(64) NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    color VARCHAR(20) NOT NULL DEFAULT 'gray',
+    position INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_columns_position (position)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   `CREATE TABLE IF NOT EXISTS systems (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
@@ -32,7 +53,7 @@ const CREATE_TABLES = [
     test_type ENUM('functional','exploratory','smoke','regression','api','mobile') NOT NULL DEFAULT 'functional',
     system_id INT UNSIGNED NULL,
     priority ENUM('low','medium','high','critical') NOT NULL DEFAULT 'medium',
-    status ENUM('todo','in_progress','in_review','done') NOT NULL DEFAULT 'todo',
+    status VARCHAR(64) NOT NULL DEFAULT 'todo',
     description TEXT NOT NULL,
     external_link VARCHAR(2048) NOT NULL DEFAULT '',
     due_date DATE NULL,
@@ -67,6 +88,13 @@ const CREATE_TABLES = [
       REFERENCES tasks (id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
 ];
+
+type ColumnRow = RowDataPacket & {
+  id: string;
+  name: string;
+  color: BoardColumn["color"];
+  position: number;
+};
 
 type SystemRow = RowDataPacket & {
   id: number;
@@ -114,6 +142,10 @@ function toIso(value: string): string {
 
 function toMysqlDateTime(iso: string): string {
   return iso.slice(0, 19).replace("T", " ");
+}
+
+function mapColumn(row: ColumnRow): BoardColumn {
+  return { id: row.id, name: row.name, color: row.color, position: row.position };
 }
 
 function mapSystem(row: SystemRow): System {
@@ -214,7 +246,37 @@ export class MysqlStore implements Store {
         await new Promise((resolve) => setTimeout(resolve, 2000));
       }
     }
+    await this.migrateTaskStatus();
+    await this.seedColumnsIfEmpty();
     await this.seedIfEmpty();
+  }
+
+  private async migrateTaskStatus(): Promise<void> {
+    const [rows] = await this.pool.query<RowDataPacket[]>(
+      `SELECT DATA_TYPE AS dataType
+         FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'tasks'
+          AND COLUMN_NAME = 'status'`,
+    );
+    if (rows[0]?.dataType === "enum") {
+      await this.pool.query(
+        "ALTER TABLE tasks MODIFY status VARCHAR(64) NOT NULL DEFAULT 'todo'",
+      );
+    }
+  }
+
+  private async seedColumnsIfEmpty(): Promise<void> {
+    const [rows] = await this.pool.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS total FROM board_columns",
+    );
+    if (Number(rows[0].total) > 0) return;
+    for (const column of DEFAULT_COLUMNS) {
+      await this.pool.query(
+        "INSERT INTO board_columns (id, name, color, position) VALUES (?, ?, ?, ?)",
+        [column.id, column.name, column.color, column.position],
+      );
+    }
   }
 
   private async seedIfEmpty(): Promise<void> {
@@ -292,6 +354,127 @@ export class MysqlStore implements Store {
 
   async close(): Promise<void> {
     await this.pool.end();
+  }
+
+  async listColumns(): Promise<BoardColumn[]> {
+    const [rows] = await this.pool.query<ColumnRow[]>(
+      "SELECT * FROM board_columns ORDER BY position, id",
+    );
+    return orderColumns(rows.map(mapColumn));
+  }
+
+  async getColumn(id: string): Promise<BoardColumn | null> {
+    const [rows] = await this.pool.query<ColumnRow[]>(
+      "SELECT * FROM board_columns WHERE id = ?",
+      [id],
+    );
+    return rows[0] ? mapColumn(rows[0]) : null;
+  }
+
+  private async persistColumnOrder(columns: BoardColumn[]): Promise<void> {
+    const connection = await this.pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      for (const column of orderColumns(columns)) {
+        await connection.query(
+          "UPDATE board_columns SET position = ? WHERE id = ?",
+          [column.position, column.id],
+        );
+      }
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async createColumn(input: ColumnInput): Promise<BoardColumn> {
+    const existing = await this.listColumns();
+    const id = uniqueColumnId(
+      input.name,
+      new Set(existing.map((column) => column.id)),
+    );
+    const column: BoardColumn = {
+      id,
+      name: input.name,
+      color: input.color ?? "gray",
+      position: input.position ?? existing.length,
+    };
+    await this.pool.query(
+      "INSERT INTO board_columns (id, name, color, position) VALUES (?, ?, ?, ?)",
+      [column.id, column.name, column.color, column.position],
+    );
+    await this.persistColumnOrder(
+      insertColumn(existing, column, input.position),
+    );
+    return (await this.getColumn(id)) as BoardColumn;
+  }
+
+  async updateColumn(
+    id: string,
+    patch: ColumnPatch,
+  ): Promise<BoardColumn | null> {
+    const existing = await this.getColumn(id);
+    if (!existing) return null;
+    const assignments: string[] = [];
+    const params: unknown[] = [];
+    if (patch.name !== undefined) {
+      assignments.push("name = ?");
+      params.push(patch.name);
+    }
+    if (patch.color !== undefined) {
+      assignments.push("color = ?");
+      params.push(patch.color);
+    }
+    if (assignments.length > 0) {
+      await this.pool.query(
+        `UPDATE board_columns SET ${assignments.join(", ")} WHERE id = ?`,
+        [...params, id],
+      );
+    }
+    if (patch.position !== undefined) {
+      await this.persistColumnOrder(
+        moveColumn(await this.listColumns(), id, patch.position),
+      );
+    }
+    return this.getColumn(id);
+  }
+
+  async deleteColumn(id: string): Promise<DeleteColumnResult> {
+    const columns = await this.listColumns();
+    if (!columns.some((column) => column.id === id)) {
+      return { deleted: false, movedTasks: 0, movedTo: null };
+    }
+    const remaining = columns.filter((column) => column.id !== id);
+    const movedTo = remaining[0]?.id ?? null;
+    const connection = await this.pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      let movedTasks = 0;
+      if (movedTo) {
+        const [result] = await connection.query<ResultSetHeader>(
+          "UPDATE tasks SET status = ? WHERE status = ?",
+          [movedTo, id],
+        );
+        movedTasks = result.affectedRows;
+      }
+      await connection.query("DELETE FROM board_columns WHERE id = ?", [id]);
+      for (const column of orderColumns(remaining)) {
+        await connection.query(
+          "UPDATE board_columns SET position = ? WHERE id = ?",
+          [column.position, column.id],
+        );
+      }
+      await connection.commit();
+      return { deleted: true, movedTasks, movedTo };
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
   }
 
   async listSystems(): Promise<System[]> {
@@ -433,7 +616,9 @@ export class MysqlStore implements Store {
           input.testType ?? "functional",
           input.systemId ?? null,
           input.priority ?? "medium",
-          input.status ?? "todo",
+          input.status ??
+            (await this.listColumns())[0]?.id ??
+            "todo",
           input.description ?? "",
           input.externalLink ?? "",
           input.dueDate ?? null,

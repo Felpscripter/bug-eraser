@@ -1,11 +1,13 @@
 import {
   CHECKLIST_ORIGINS,
+  COLUMN_COLORS,
   PRIORITIES,
   SEVERITIES,
-  TASK_STATUSES,
   TASK_TYPES,
   TEST_TYPES,
   type ChecklistItemInput,
+  type ColumnInput,
+  type ColumnPatch,
   type SystemInput,
   type SystemPatch,
   type TaskFilters,
@@ -164,11 +166,24 @@ export function parseSystemPatch(value: unknown): SystemPatch {
   return patch as SystemPatch;
 }
 
+export const COLUMN_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+function optionalStatus(body: Body, target: Record<string, unknown>): void {
+  const value = body.status;
+  if (value === undefined) return;
+  if (typeof value !== "string" || !COLUMN_ID_PATTERN.test(value)) {
+    throw validationError("status must be a column id", {
+      status: "must be a column id",
+    });
+  }
+  target.status = value;
+}
+
 function parseTaskFields(body: Body, target: Record<string, unknown>): void {
   optionalEnum(body, "taskType", TASK_TYPES, target);
   optionalEnum(body, "testType", TEST_TYPES, target);
   optionalEnum(body, "priority", PRIORITIES, target);
-  optionalEnum(body, "status", TASK_STATUSES, target);
+  optionalStatus(body, target);
   optionalEnum(body, "severity", SEVERITIES, target, true);
   optionalSystemId(body, target);
   optionalDueDate(body, target);
@@ -272,7 +287,14 @@ export function parseTaskFilters(
   if (typeof query.q === "string" && query.q.trim() !== "") {
     filters.q = query.q.trim();
   }
-  queryEnum(query, "status", TASK_STATUSES, filters);
+  if (query.status !== undefined && query.status !== "") {
+    if (typeof query.status !== "string" || !COLUMN_ID_PATTERN.test(query.status)) {
+      throw validationError("status must be a column id", {
+        status: "must be a column id",
+      });
+    }
+    filters.status = query.status;
+  }
   queryEnum(query, "priority", PRIORITIES, filters);
   queryEnum(query, "taskType", TASK_TYPES, filters);
   if (query.systemId !== undefined && query.systemId !== "") {
@@ -285,4 +307,61 @@ export function parseTaskFilters(
     filters.systemId = systemId;
   }
   return filters as TaskFilters;
+}
+
+function parseColumnFields(body: Body, target: Record<string, unknown>): void {
+  if (body.name !== undefined) {
+    const name = requiredString(body, "name");
+    if (name.length > 60) {
+      throw validationError("name must be at most 60 characters", {
+        name: "must be at most 60 characters",
+      });
+    }
+    target.name = name;
+  }
+  optionalEnum(body, "color", COLUMN_COLORS, target);
+  if (body.position !== undefined) {
+    if (
+      typeof body.position !== "number" ||
+      !Number.isInteger(body.position) ||
+      body.position < 0 ||
+      body.position > 1000
+    ) {
+      throw validationError("position must be an integer >= 0", {
+        position: "must be an integer >= 0",
+      });
+    }
+    target.position = body.position;
+  }
+}
+
+export function parseColumnInput(value: unknown): ColumnInput {
+  const body = asBody(value);
+  const input: Record<string, unknown> = {};
+  parseColumnFields(body, input);
+  if (input.name === undefined) {
+    throw validationError("name is required", {
+      name: "must be a non-empty string",
+    });
+  }
+  return input as unknown as ColumnInput;
+}
+
+export function parseColumnPatch(value: unknown): ColumnPatch {
+  const body = asBody(value);
+  const patch: Record<string, unknown> = {};
+  parseColumnFields(body, patch);
+  if (Object.keys(patch).length === 0) {
+    throw validationError("Provide name, color and/or position to update");
+  }
+  return patch as ColumnPatch;
+}
+
+export function parseColumnId(
+  raw: string | string[] | undefined,
+): string {
+  if (typeof raw !== "string" || !COLUMN_ID_PATTERN.test(raw)) {
+    throw notFound("Column");
+  }
+  return raw;
 }

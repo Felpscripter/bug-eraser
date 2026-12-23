@@ -5,6 +5,7 @@ import express, {
   type Response,
 } from "express";
 import { HttpError, notFound } from "./domain/validation";
+import { createColumnsRouter } from "./routes/columns";
 import { createHealthRouter } from "./routes/health";
 import { createSystemsRouter } from "./routes/systems";
 import { createTasksRouter } from "./routes/tasks";
@@ -17,6 +18,7 @@ export function createApp(store: Store): express.Express {
   app.use(express.json({ limit: "1mb" }));
 
   app.use(createHealthRouter(store));
+  app.use("/columns", createColumnsRouter(store));
   app.use("/systems", createSystemsRouter(store));
   app.use("/tasks", createTasksRouter(store));
 

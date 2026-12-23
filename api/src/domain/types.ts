@@ -8,11 +8,15 @@ export const TEST_TYPES = [
   "mobile",
 ] as const;
 export const PRIORITIES = ["low", "medium", "high", "critical"] as const;
-export const TASK_STATUSES = [
-  "todo",
-  "in_progress",
-  "in_review",
-  "done",
+export const COLUMN_COLORS = [
+  "gray",
+  "yellow",
+  "purple",
+  "green",
+  "blue",
+  "red",
+  "orange",
+  "pink",
 ] as const;
 export const SEVERITIES = ["low", "medium", "high", "critical"] as const;
 export const CHECKLIST_ORIGINS = ["manual", "ai"] as const;
@@ -20,9 +24,38 @@ export const CHECKLIST_ORIGINS = ["manual", "ai"] as const;
 export type TaskType = (typeof TASK_TYPES)[number];
 export type TestType = (typeof TEST_TYPES)[number];
 export type Priority = (typeof PRIORITIES)[number];
-export type TaskStatus = (typeof TASK_STATUSES)[number];
+export type TaskStatus = string;
+export type ColumnColor = (typeof COLUMN_COLORS)[number];
 export type Severity = (typeof SEVERITIES)[number];
 export type ChecklistOrigin = (typeof CHECKLIST_ORIGINS)[number];
+
+export interface BoardColumn {
+  id: string;
+  name: string;
+  color: ColumnColor;
+  position: number;
+}
+
+export const DEFAULT_COLUMNS: BoardColumn[] = [
+  { id: "todo", name: "To do", color: "gray", position: 0 },
+  { id: "in_progress", name: "In progress", color: "yellow", position: 1 },
+  { id: "in_review", name: "In review", color: "purple", position: 2 },
+  { id: "done", name: "Done", color: "green", position: 3 },
+];
+
+export interface ColumnInput {
+  name: string;
+  color?: ColumnColor;
+  position?: number;
+}
+
+export type ColumnPatch = Partial<ColumnInput>;
+
+export interface DeleteColumnResult {
+  deleted: boolean;
+  movedTasks: number;
+  movedTo: string | null;
+}
 
 export interface System {
   id: number;

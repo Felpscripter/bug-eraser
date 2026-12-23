@@ -21,3 +21,15 @@ export async function assertSystemExists(
     });
   }
 }
+
+export async function assertColumnExists(
+  store: Store,
+  status: string | undefined,
+): Promise<void> {
+  if (status === undefined) return;
+  if (!(await store.getColumn(status))) {
+    throw validationError(`status ${status} does not exist`, {
+      status: "does not exist",
+    });
+  }
+}
