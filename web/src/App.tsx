@@ -14,6 +14,7 @@ import { LanguageProvider, useI18n } from './lib/i18n';
 import type { Theme } from './components/ThemeToggle';
 import { Toolbar } from './components/Toolbar';
 import { api } from './lib/api';
+import { pathForView, viewFromPath } from './lib/router';
 import { isWallpaper } from './lib/wallpaper';
 import type { Wallpaper } from './lib/wallpaper';
 import { demoColumns, demoSystems, demoTasks } from './lib/demo';
@@ -48,7 +49,22 @@ export default function App() {
 
 function AppInner() {
   const { t, taskCount, columnName } = useI18n();
-  const [view, setView] = useState<View>('home');
+  const [view, setView] = useState<View>(() => viewFromPath(window.location.pathname));
+
+  useEffect(() => {
+    if (window.location.pathname !== pathForView(viewFromPath(window.location.pathname))) {
+      window.history.replaceState(null, '', pathForView(viewFromPath(window.location.pathname)));
+    }
+    const onPopState = () => setView(viewFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = (next: View) => {
+    if (next === view) return;
+    window.history.pushState(null, '', pathForView(next));
+    setView(next);
+  };
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
   const [columns, setColumns] = useState<BoardColumn[]>([]);
@@ -481,7 +497,7 @@ function AppInner() {
       {!sidebarHidden && (
         <Header
           view={view}
-          onViewChange={setView}
+          onViewChange={navigate}
           demoMode={demoMode}
           loading={loading}
           onHide={hideSidebar}
@@ -512,7 +528,7 @@ function AppInner() {
             <p>{t('common.loading')}</p>
           </div>
         ) : view === 'home' ? (
-          <HomeView onGoBoard={() => setView('board')} onGoSettings={() => setView('settings')} />
+          <HomeView onGoBoard={() => navigate('board')} onGoSettings={() => navigate('settings')} />
         ) : view === 'board' ? (
           <>
             <Toolbar
