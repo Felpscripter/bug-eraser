@@ -6,11 +6,12 @@ import { checklistProgress, formatDue, isOverdue } from '../lib/taskUtils';
 import { useI18n } from '../lib/i18n';
 import type { MessageKey } from '../lib/i18n';
 import { isPlaceholderUrl } from '../lib/url';
+import { columnColorHex } from '../lib/types';
 import type { BoardColumn, Id, Task } from '../lib/types';
 
-function DetailField({ label, children }: { label: string; children: ReactNode }) {
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="detail-field">
+    <div className="detail-row">
       <span className="detail-label">{label}</span>
       <span className="detail-value">{children}</span>
     </div>
@@ -69,41 +70,65 @@ export function TaskDetail({
     notify(ok ? t('toast.reportCopied') : t('toast.copyBlocked'));
   };
 
-  return (
-    <Modal title={task.title} subtitle={systemName ?? undefined} onClose={onClose} wide>
-      <div className="modal-body">
-        <p className="detail-meta">
-          {[
-            t(`taskType.${task.taskType}` as MessageKey),
-            t(`testType.${task.testType}` as MessageKey),
-            t('card.priority', { priority: t(`priority.${task.priority}` as MessageKey) }),
-            columns.find((column) => column.id === task.status)
-              ? columnName(columns.find((column) => column.id === task.status)!)
-              : task.status,
-            ...(isBug && task.severity
-              ? [t('detail.severitySuffix', { severity: t(`priority.${task.severity}` as MessageKey) })]
-              : []),
-          ].join(' · ')}
-        </p>
+  const column = columns.find((entry) => entry.id === task.status);
+  const hasDetails = Boolean(
+    systemName || task.dueDate || task.externalLink || (isBug && task.assigneeDev),
+  );
 
-        <div className="detail-grid">
-          <DetailField label={t('detail.system')}>{systemName ?? '—'}</DetailField>
-          <DetailField label={t('detail.dueDate')}>
-            {task.dueDate ? (
-              <span className={isOverdue(task) ? 'text-overdue' : undefined}>
-                {formatDue(task.dueDate, language)}{isOverdue(task) ? ` (${t('detail.overdue')})` : ''}
-              </span>
-            ) : '—'}
-          </DetailField>
-          {isBug && <DetailField label={t('detail.assignedDev')}>{task.assigneeDev ?? '—'}</DetailField>}
-          <DetailField label={t('detail.externalLink')}>
-            {task.externalLink && !isPlaceholderUrl(task.externalLink) ? (
-              <a href={task.externalLink} target="_blank" rel="noreferrer">{t('detail.openLink')}</a>
-            ) : task.externalLink ? (
-              <span title={t('detail.sampleLink')}>{t('detail.openLink')}</span>
-            ) : '—'}
-          </DetailField>
+  return (
+    <Modal title={task.title} onClose={onClose} wide>
+      <div className="modal-body detail-body">
+        <div className="detail-chips">
+          <span className="detail-chip">
+            {column && (
+              <span
+                className="column-dot"
+                style={{ background: columnColorHex(column.color) }}
+                aria-hidden="true"
+              />
+            )}
+            {column ? columnName(column) : task.status}
+          </span>
+          <span className="detail-chip">
+            {t('card.priority', { priority: t(`priority.${task.priority}` as MessageKey) })}
+          </span>
+          {isBug && task.severity && (
+            <span className="detail-chip">
+              {t('detail.severitySuffix', { severity: t(`priority.${task.severity}` as MessageKey) })}
+            </span>
+          )}
+          <span className="detail-meta">
+            {t(`taskType.${task.taskType}` as MessageKey)}
+            {' · '}
+            {t(`testType.${task.testType}` as MessageKey)}
+          </span>
         </div>
+
+        {hasDetails && (
+          <div className="detail-group">
+            {systemName && <DetailRow label={t('detail.system')}>{systemName}</DetailRow>}
+            {task.dueDate && (
+              <DetailRow label={t('detail.dueDate')}>
+                <span className={isOverdue(task) ? 'text-overdue' : undefined}>
+                  {formatDue(task.dueDate, language)}
+                  {isOverdue(task) ? ` (${t('detail.overdue')})` : ''}
+                </span>
+              </DetailRow>
+            )}
+            {isBug && task.assigneeDev && (
+              <DetailRow label={t('detail.assignedDev')}>{task.assigneeDev}</DetailRow>
+            )}
+            {task.externalLink && (
+              <DetailRow label={t('detail.externalLink')}>
+                {!isPlaceholderUrl(task.externalLink) ? (
+                  <a href={task.externalLink} target="_blank" rel="noreferrer">{t('detail.openLink')}</a>
+                ) : (
+                  <span title={t('detail.sampleLink')}>{t('detail.openLink')}</span>
+                )}
+              </DetailRow>
+            )}
+          </div>
+        )}
 
         {task.description && (
           <section className="detail-section">
@@ -113,13 +138,14 @@ export function TaskDetail({
         )}
 
         {isBug && (
-          <section className="detail-section bug-section">
+          <section className="detail-section">
             <div className="section-header">
               <h3>{t('detail.bugReport')}</h3>
               <button type="button" className="btn btn-secondary btn-small" onClick={copyReport}>
                 {t('detail.copyMarkdown')}
               </button>
             </div>
+            <div className="detail-group detail-group-padded">
             {task.stepsToReproduce && (
               <>
                 <h4>{t('detail.steps')}</h4>
@@ -151,6 +177,7 @@ export function TaskDetail({
                 )}
               </p>
             )}
+            </div>
           </section>
         )}
 
@@ -159,6 +186,7 @@ export function TaskDetail({
             <h3>{t('detail.checklist')}</h3>
             <span className="muted">{t('detail.doneCount', { done: number(progress.done), total: number(progress.total) })}</span>
           </div>
+          <div className="detail-group detail-group-padded">
           {progress.total > 0 && (
             <div className="progress-track progress-track-large">
               <div className="progress-fill" style={{ width: `${progress.pct}%` }} />
@@ -220,6 +248,7 @@ export function TaskDetail({
             />
             <button type="submit" className="btn btn-secondary" disabled={!newItem.trim()}>{t('common.add')}</button>
           </form>
+          </div>
         </section>
       </div>
       <div className="modal-footer">
