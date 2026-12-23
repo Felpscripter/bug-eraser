@@ -1,7 +1,7 @@
 import { Logo } from './Logo';
 import { useI18n } from '../lib/i18n';
 
-export type View = 'board' | 'settings';
+export type View = 'home' | 'board' | 'settings';
 
 export function Header({
   view,
@@ -35,6 +35,10 @@ export function Header({
         </button>
       </div>
       <nav className="nav" aria-label={t('nav.main')}>
+        <button type="button" className={`nav-btn${view === 'home' ? ' nav-btn-active' : ''}`} onClick={() => onViewChange('home')}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 7 5.5-4.5L13.5 7M4 6v7.5h8V6" /></svg>
+          {t('nav.home')}
+        </button>
         <button type="button" className={`nav-btn${view === 'board' ? ' nav-btn-active' : ''}`} onClick={() => onViewChange('board')}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5v9M8 3.5v6M13.5 3.5v8" /></svg>
           {t('nav.board')}

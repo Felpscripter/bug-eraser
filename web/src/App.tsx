@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Board } from './components/Board';
 import { ConfirmDialog } from './components/ConfirmDialog';
 import { Header } from './components/Header';
+import { HomeView } from './components/HomeView';
 import { SettingsView } from './components/SettingsView';
 import type { View } from './components/Header';
 import { SystemForm } from './components/SystemForm';
@@ -47,7 +48,7 @@ export default function App() {
 
 function AppInner() {
   const { t, taskCount, columnName } = useI18n();
-  const [view, setView] = useState<View>('board');
+  const [view, setView] = useState<View>('home');
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(false);
   const [columns, setColumns] = useState<BoardColumn[]>([]);
@@ -510,6 +511,8 @@ function AppInner() {
             <div className="spinner" aria-hidden="true" />
             <p>{t('common.loading')}</p>
           </div>
+        ) : view === 'home' ? (
+          <HomeView onGoBoard={() => setView('board')} onGoSettings={() => setView('settings')} />
         ) : view === 'board' ? (
           <>
             <Toolbar
