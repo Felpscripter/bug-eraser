@@ -20,6 +20,7 @@
   --danger-soft: #331714;
   --overlay: rgba(0, 0, 0, 0.72);
   --scrollbar: #3a3a3c;
+  --wallpaper-ink: rgba(255, 255, 255, 0.07);
 }
 
 :root[data-theme='light'] {
@@ -43,6 +44,7 @@
   --danger-soft: #ffe9e7;
   --overlay: rgba(0, 0, 0, 0.35);
   --scrollbar: #c7c7cc;
+  --wallpaper-ink: rgba(28, 28, 30, 0.09);
 }
 
 * {

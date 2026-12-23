@@ -13,6 +13,8 @@ import { LanguageProvider, useI18n } from './lib/i18n';
 import type { Theme } from './components/ThemeToggle';
 import { Toolbar } from './components/Toolbar';
 import { api } from './lib/api';
+import { isWallpaper } from './lib/wallpaper';
+import type { Wallpaper } from './lib/wallpaper';
 import { demoColumns, demoSystems, demoTasks } from './lib/demo';
 import type { ConfirmState, SystemEditor, TaskEditor } from './lib/editorState';
 import { uid } from './lib/taskUtils';
@@ -75,6 +77,15 @@ function AppInner() {
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', theme === 'light' ? '#f5f5f7' : '#0b0c0e');
   }, [theme]);
+  const [wallpaper, setWallpaper] = useState<Wallpaper>(() => {
+    const saved = window.localStorage.getItem('bug-eraser-wallpaper');
+    return isWallpaper(saved) ? saved : 'solid';
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.wallpaper = wallpaper;
+    window.localStorage.setItem('bug-eraser-wallpaper', wallpaper);
+  }, [wallpaper]);
   const hideSidebar = () => {
     if (sidebarClosing) return;
     setSidebarClosing(true);
@@ -549,6 +560,8 @@ function AppInner() {
             onNewSystem={() => setSystemEditor({ mode: 'new' })}
             onEditSystem={(system) => setSystemEditor({ mode: 'edit', system })}
             onDeleteSystem={askDeleteSystem}
+            wallpaper={wallpaper}
+            onWallpaperChange={setWallpaper}
           />
         )}
       </main>

@@ -1,0 +1,122 @@
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-wallpaper='dots'] body::before,
+.wallpaper-preview-dots {
+  background-image: radial-gradient(circle, var(--wallpaper-ink) 1.3px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+:root[data-wallpaper='bugs'] body::before,
+.wallpaper-preview-bugs {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%238b96e8' stroke-width='2' stroke-linecap='round' opacity='0.55'%3E%3Cellipse cx='24' cy='30' rx='7' ry='9'/%3E%3Ccircle cx='24' cy='18' r='3.6'/%3E%3Cpath d='M20 15l-3.5-4M28 15l3.5-4M17.5 26l-6-2.5M17 32h-6.5M18 38l-5.5 3M30.5 26l6-2.5M31 32h6.5M30 38l5.5 3'/%3E%3Cpath d='m20.5 30.5 2.8 2.8 4.8-5.6'/%3E%3C/g%3E%3Cg fill='none' stroke='%2398989f' stroke-width='1.8' stroke-linecap='round' opacity='0.4'%3E%3Cellipse cx='64' cy='66' rx='5.5' ry='7'/%3E%3Ccircle cx='64' cy='56.5' r='2.8'/%3E%3Cpath d='M61 54l-2.8-3.2M67 54l2.8-3.2M59 63l-4.8-2M58.5 68h-5M69 63l4.8-2M69.5 68h5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 84px 84px;
+}
+
+:root[data-wallpaper='waves'] body::before,
+.wallpaper-preview-waves {
+  background-image: repeating-radial-gradient(
+    circle at 0 50%,
+    transparent 0,
+    transparent 17px,
+    var(--wallpaper-ink) 17px,
+    var(--wallpaper-ink) 18.5px,
+    transparent 18.5px,
+    transparent 36px
+  );
+  background-size: 72px 36px;
+}
+
+:root[data-wallpaper='checks'] body::before,
+.wallpaper-preview-checks {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238b96e8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' opacity='0.5'%3E%3Cpath d='M8 18l6 6L26 11'/%3E%3Cpath d='M40 46l6 6 12-13' opacity='0.65'/%3E%3C/g%3E%3Ccircle cx='52' cy='14' r='2' fill='%2398989f' opacity='0.45'/%3E%3Ccircle cx='16' cy='52' r='2' fill='%2398989f' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+:root[data-wallpaper='dots'] body::before,
+:root[data-wallpaper='waves'] body::before {
+  opacity: 1;
+}
+
+:root[data-wallpaper='bugs'] body::before,
+:root[data-wallpaper='checks'] body::before {
+  opacity: 0.16;
+}
+
+:root[data-theme='light'][data-wallpaper='bugs'] body::before,
+:root[data-theme='light'][data-wallpaper='checks'] body::before {
+  opacity: 0.22;
+}
+
+.wallpaper-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 12px;
+}
+
+.wallpaper-option {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.wallpaper-option:hover {
+  border-color: var(--border-strong);
+}
+
+.wallpaper-option:active {
+  transform: scale(0.98);
+}
+
+.wallpaper-option-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.wallpaper-preview {
+  display: block;
+  height: 64px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  margin-bottom: 9px;
+  overflow: hidden;
+}
+
+.wallpaper-preview-solid {
+  background-color: var(--bg);
+}
+
+.wallpaper-option-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wallpaper-check {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}

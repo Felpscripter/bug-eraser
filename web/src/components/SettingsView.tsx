@@ -6,6 +6,8 @@ import { COLUMN_COLORS, columnColorHex } from '../lib/types';
 import type { BoardColumn, ColumnInput, ColumnPatch, SystemItem, Task } from '../lib/types';
 import { useI18n } from '../lib/i18n';
 import type { MessageKey } from '../lib/i18n';
+import { WALLPAPERS } from '../lib/wallpaper';
+import type { Wallpaper } from '../lib/wallpaper';
 
 export function SettingsView({
   columns,
@@ -18,6 +20,8 @@ export function SettingsView({
   onNewSystem,
   onEditSystem,
   onDeleteSystem,
+  wallpaper,
+  onWallpaperChange,
 }: {
   columns: BoardColumn[];
   systems: SystemItem[];
@@ -29,6 +33,8 @@ export function SettingsView({
   onNewSystem: () => void;
   onEditSystem: (system: SystemItem) => void;
   onDeleteSystem: (system: SystemItem) => void;
+  wallpaper: Wallpaper;
+  onWallpaperChange: (wallpaper: Wallpaper) => void;
 }) {
   const { t, taskCount, columnName, language } = useI18n();
   const [creating, setCreating] = useState(false);
@@ -38,6 +44,31 @@ export function SettingsView({
       <div className="systems-header">
         <h2 className="page-title">{t('nav.settings')}</h2>
       </div>
+      <section className="settings-section" aria-label={t('settings.appearance')}>
+        <div className="settings-section-head">
+          <h3>{t('settings.appearance')}</h3>
+        </div>
+        <p className="settings-hint">{t('settings.wallpaperHint')}</p>
+        <div className="wallpaper-picker" role="radiogroup" aria-label={t('settings.appearance')}>
+          {WALLPAPERS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={wallpaper === option}
+              className={`wallpaper-option${wallpaper === option ? ' wallpaper-option-selected' : ''}`}
+              onClick={() => onWallpaperChange(option)}
+            >
+              <span className={`wallpaper-preview wallpaper-preview-${option}`} aria-hidden="true" />
+              <span className="wallpaper-option-label">
+                {t(`wallpaper.${option}` as MessageKey)}
+                {wallpaper === option && <span className="wallpaper-check" aria-hidden="true">✓</span>}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="settings-section" aria-label={t('settings.boardColumns')}>
         <div className="settings-section-head">
           <h3>{t('settings.boardColumns')}</h3>
